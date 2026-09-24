@@ -5688,8 +5688,19 @@ def save_customer(owner, body):
     kind = _s(body.get("kind"), 20) or "مشتری"
     if kind not in CUSTOMER_KINDS:
         kind = "مشتری"
-    open_money = _f(body.get("open_money"))
-    open_gold = _f(body.get("open_gold"))
+    prev = None
+    if cid:
+        prev = conn.execute("SELECT * FROM gs_customer WHERE id=? AND owner=?",
+                            (cid, owner)).fetchone()
+        if not prev:
+            raise GoldError("این مشتری پیدا نشد.")
+    # Absent means «this form never asked», exactly like `open_units` below:
+    # a save that carries only a name or a phone must not read silence as
+    # «he owes nothing» and zero an opening balance the shopkeeper typed.
+    open_money = (_f(body.get("open_money")) if "open_money" in body
+                  else _f(prev["open_money"]) if prev else 0.0)
+    open_gold = (_f(body.get("open_gold")) if "open_gold" in body
+                 else _f(prev["open_gold"]) if prev else 0.0)
     # ── سکه و ارزِ اول دوره ─────────────────────────────────────────────────
     # Validated BEFORE the customer row is written, so a mistyped unit cannot
     # leave a half-registered customer behind. `None` means «this form never
