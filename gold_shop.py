@@ -8179,6 +8179,12 @@ def update_txn(owner, tid, body):
     # account. Removed and rewritten instead — the same rule a حواله follows.
     if _s(_key(old, "kind", ""), 16) == "damage" or _s(body.get("kind"), 16) == "damage":
         raise GoldError("ضرر ویرایش نمی‌شود؛ حذفش کن و از کارت مشتری دوباره بزن.")
+    # A حواله is two rows that only balance together. The app already
+    # refuses to open one for editing; the server has to say the same, or a
+    # direct call rewrites one half and moves the shop's own position by the
+    # difference. `delete_txn` takes both halves, so that is the way out.
+    if _s(_key(old, "kind", ""), 16) == "transfer" or _s(body.get("kind"), 16) == "transfer":
+        raise GoldError("حواله ویرایش نمی‌شود؛ حذفش کن و دوباره بزن — هر دو طرف با هم برمی‌گردند.")
     body = dict(body)
     orig_body = dict(body)
     old_gems = _gems_of_row(conn, old)
