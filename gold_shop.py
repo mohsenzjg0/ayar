@@ -12795,7 +12795,10 @@ def can_send_notifications(session):
     uname = (session.get("username") or "").lower().strip()
     if uname in GOLD_ADMINS:
         return True
-    if uname == "alibros" or session.get("owner") == 1:
+    # By NAME only. The old «or owner == 1» clause handed the broadcast
+    # console to whichever account happened to be row 1 of gs_user — on a
+    # fresh ledger that is the first shopkeeper who signs up.
+    if uname == "alibros":
         return True
     return False
 
