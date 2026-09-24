@@ -58,7 +58,9 @@ global.window = {
   innerWidth:390, innerHeight:844,
 };
 for (const k of Object.keys(global.window)) global[k] = global.window[k];
-global.navigator = { vibrate(){}, userAgent:'probe' };
+/* Node 22 exposes a read-only `navigator` getter on the global. */
+Object.defineProperty(global, 'navigator', {
+  value: { vibrate(){}, userAgent:'probe' }, configurable: true, writable: true });
 global.localStorage = { getItem(){ return null; }, setItem(){},
                         removeItem(){} };
 global.fetch = () => Promise.resolve({ ok:true, status:200,
