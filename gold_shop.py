@@ -4384,7 +4384,8 @@ def _day(v):
 
 
 def r2(x):
-    return round(float(x or 0) + 0.0, 2)
+    # Half rounds UP, the way `Math.round` does on the screen (see `rm`).
+    return math.floor(float(x or 0) * 100.0 + 0.5) / 100.0
 
 
 def rm(x):
@@ -4400,8 +4401,13 @@ def rm(x):
     second time.
 
     Weights keep their decimals (`r3`/`r6`); a gram genuinely has thousandths.
+
+    Half rounds UP. Python's `round` goes to the even neighbour, so a سود of
+    ۵۳۰٬۵۱۲٫۵ was stored as ۵۳۰٬۵۱۲ while the form — `Math.round` — showed
+    ۵۳۰٬۵۱۳, and the receipt disagreed with the screen by one ریال. The rule
+    the customer sees is the rule the row keeps.
     """
-    return float(round(float(x or 0) + 0.0))
+    return float(math.floor(float(x or 0) + 0.5))
 
 
 def r3(x):
