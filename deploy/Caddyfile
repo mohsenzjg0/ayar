@@ -1,0 +1,188 @@
+{
+	servers {
+		protocols h1 h2
+		# فقط کلادفلر حق دارد بگوید کاربر واقعی کیست. بدون این، اولین مقدار
+		# X-Forwarded-For هر چیزی است که خودِ کاربر تایپ کرده و
+		# _client_ip() در gold_shop.py باورش می‌کند.
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+	}
+}
+
+
+app.mohsenzjg.cfd, app.adaniamzo.com {
+	# Primary address. The personal side lives here; if it is ever filtered,
+	# عیار is untouched on the address below.
+	bind 192.0.2.10
+	# Ready for Cloudflare's proxy (orange cloud) on app.adaniamzo.com: this
+	# server's IPs are «burnt» in Iran (HTTPS to them is dropped — mobile data
+	# and his VPN could not reach it; 2026-09-24, 0/7 Iranian nodes vs 7/7 for
+	# ayardevelop.com behind Cloudflare). Behind the proxy TLS-ALPN renewal
+	# always fails, so the certificate renews over HTTP-01 — which also works
+	# with the proxy off. Cloudflare SSL mode must be «Full (strict)».
+	tls {
+		issuer acme {
+			disable_tlsalpn_challenge
+		}
+	}
+	# Compress anything the upstream didn't (app JSON on older code paths).
+	# Caddy skips bodies that already have Content-Encoding.
+	encode zstd gzip
+
+	redir /notes /notes/
+	# The home-screen artwork and the manifest, deliberately OUTSIDE the
+	# session gate. A browser fetches a manifest with no cookies, iOS grabs
+	# apple-touch-icon anonymously at «افزودن به صفحهٔ اصلی» time, and
+	# Android's WebAPK minting service re-fetches both from the open
+	# internet — behind `forward_auth` all three get a redirect to a login
+	# form, and the tile installs blank or not at all. Branding only:
+	# nothing here is anybody's note.
+	# The worker script belongs here for the same reason: it is static app
+	# code with nobody's note in it, and behind `forward_auth` it answered
+	# a registration with a 302 to the login form. `register()` then
+	# rejected, which is how the door's install button — gated on an
+	# ACTIVE worker — stayed hidden on the one app that needed it most.
+	@notes_pwa path /notes/manifest.webmanifest /notes/icon-*.png /notes/apple-touch-icon.png /notes/service-worker.js
+	handle @notes_pwa {
+		uri strip_prefix /notes
+		reverse_proxy 127.0.0.1:4000
+	}
+	# «بررسی نصب» is answered by the main app (it needs PWA_DOOR_ASSETS), and
+	# must keep its prefix: a manifest applies only to a document inside its
+	# own scope, so this page has to BE at /notes/install.
+	@notes_install path /notes/install
+	handle @notes_install {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	handle_path /notes/* {
+		# ?for=notes: the Android app's «یادداشت‌ها» carries the admin's
+		# device session (MusicToken) instead of the admin cookie; app.py
+		# accepts it for THIS gate only.
+		forward_auth 127.0.0.1:3000 {
+			uri /api/admin/auth-check?for=notes
+			@error status 4xx 5xx
+			# A NAVIGATION gets the login form in place, at the
+			# address that was asked for: `/login` is outside the
+			# manifest's `/notes/` scope, and a standalone window
+			# that leaves its scope stops being the app. Everything
+			# else — the worker script, the app's own fetches —
+			# keeps the redirect it has always had, because a
+			# worker answered with a login PAGE is the 200-HTML
+			# trap, not a fix for anything.
+			handle_response @error {
+				@nav header Accept *text/html*
+				handle @nav {
+					rewrite * /login?pwa=/notes/
+					reverse_proxy 127.0.0.1:3000
+				}
+				handle {
+					redir * /login?next=/notes/
+				}
+			}
+		}
+		reverse_proxy 127.0.0.1:4000
+	}
+
+	# The TEST site of «عیار». Mohsen tries a prepared version here before he
+	# publishes it on ayardevelop.com, so these paths go through the release
+	# gateway (ayar-release.service, port 3081), which answers
+	# app.adaniamzo.com from the TEST lane — always the newest commit that
+	# proved it can serve, on its own copy of the ledger. Only the shop's own paths, and
+	# only on this name: notes, finance, the admin panel and everything else
+	# here stay with the main container. /fonts/* is shared with those apps and
+	# identical in every build, so it stays there too.
+	@ayar_preview {
+		host app.adaniamzo.com
+		path /apps/gold /apps/gold/* /api/gold/*
+	}
+	handle @ayar_preview {
+		@ayar_preview_api path /api/gold/*
+		header @ayar_preview_api >Cache-Control "no-store"
+		@ayar_preview_retired_demo path /api/gold/demo
+		respond @ayar_preview_retired_demo `{"ok":false,"error":"این امکان حذف شده است."}` 410
+		reverse_proxy 127.0.0.1:3081
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
+
+# «عیار» on its own name, because it is sold on its own.
+#
+# The app is the same process on the same port — nothing here is a second
+# deployment. What this block is FOR is the closed door: on this domain the
+# only thing that exists is the gold shop, so مالی, فایل‌ها, ولت, the admin
+# panel and the system's own /login are not merely unlinked, they 404. That
+# boundary lives at the edge on purpose. gold_shop.py enforces the same rule a
+# second time from inside, and neither is trusted to be the only one.
+#
+# The shop answers at the ROOT here; the app does that translation itself
+# (see GOLD_HOSTS in gold_shop.py), so this stays a plain allowlist.
+#
+# One canonical spelling: `www` is a redirect, never a second copy of the site.
+# It could only be added once its DNS record pointed HERE — while it resolved to
+# Cloudflare's proxy IPs, Caddy could never have completed an ACME challenge for
+# it and would have sat in a retry loop for a certificate it could not get.
+www.ayardevelop.com {
+	# See the note on the block below.
+	bind 192.0.2.20
+	import ayar-tls.conf
+	redir https://ayardevelop.com{uri} permanent
+}
+
+ayardevelop.com {
+	# عیار answers on the ADDITIONAL address, alone. That address is detachable
+	# at the provider: if it is filtered it is replaced and one DNS record moves,
+	# and the server itself is never rebuilt.
+	bind 192.0.2.20
+	import ayar-tls.conf
+	encode zstd gzip
+
+	# The landing page's five photographs of the app live under this name.
+	# Globbed rather than listed, so re-shooting or adding a screen is not
+	# also a Caddy edit — the last one 404'd in production while the very
+	# same path answered 200 straight from the container.
+	# `/install` and `/pwa.js` are on this list for the same reason the
+	# manifest is: they are how the app gets ONTO a phone. Left off, the
+	# check page answered 404 from the edge while the very same path was
+	# 200 inside the container — the exact shape the screenshot note
+	# below is about.
+	@shop path / /login /login/ /landing /landing/ /install /install/ /gold.webmanifest /pwa.js /service-worker.js /favicon.ico /mark.png /mark.webp /mark-256.webp /mark-256.png /mark-core.webp /mark-rib-a.webp /mark-rib-b.webp /icon-32.png /icon-64.png /icon-192.png /icon-512.png /icon-180.png /api/gold/* /apps/gold /apps/gold/* /fonts/* /screen-*.webp
+	handle @shop {
+		header {
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			X-Content-Type-Options nosniff
+			X-Frame-Options DENY
+			Referrer-Policy strict-origin-when-cross-origin
+			Content-Security-Policy "frame-ancestors 'none'"
+		}
+		# Not the application port any more: the release gateway. On this
+		# domain it answers from the STABLE lane only — the newest code is
+		# tried on app.adaniamzo.com/apps/gold/ — and it is the only door to
+		# «مرکز انتشار». Deliberately a separate systemd service — a broken
+		# candidate must not be able to take away the button that stops it.
+		# یک پاسخ API کش‌شده یعنی دفتر یک مغازه به مغازه‌ی دیگر برسد.
+		@api path /api/gold/*
+		header @api >Cache-Control "no-store"
+		# «داده نمونه» was removed from عیار on 2026-09-12. A build published
+		# before that still carries the button, and so does every older build
+		# the release centre can roll back to; none of them may write an
+		# invented shop into a real ledger again.
+		@retired_demo path /api/gold/demo
+		respond @retired_demo `{"ok":false,"error":"این امکان حذف شده است."}` 410
+		reverse_proxy 127.0.0.1:3081
+	}
+
+	handle {
+		header Content-Type "text/html; charset=utf-8"
+		# A 404 must never be remembered. When the five landing screenshots
+		# were missing from the list above for four minutes, the browsers that
+		# asked in that window kept the failure and the phone in the hero
+		# stayed empty long after the path worked again.
+		header Cache-Control "no-store"
+		respond <<HTML
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پیدا نشد — عیار</title><style>html,body{margin:0;min-height:100%;background:#05070d;color:#f3f6ff;font-family:Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}.box{padding:32px 22px}img{width:96px;height:96px;border-radius:50%;object-fit:contain}h1{font-size:22px;margin:14px 0 8px}p{color:#aeb9d1;font-size:14px}a{color:#ffd86d;font-weight:700;text-decoration:none}</style></head><body><div class="box"><img src="/mark.webp?v=ayar3" width="96" height="96" alt="عیار"><h1>این صفحه پیدا نشد</h1><p>عیار اینجا چیزی با این نشانی ندارد.</p><p><a href="/">بازگشت به عیار</a></p></div></body></html>
+HTML 404
+	}
+}

@@ -1,0 +1,49 @@
+{
+  "pricing_version": "google-gemini-2026-07-09-v1",
+  "source_name": "Google Gemini Developer API pricing",
+  "source_reference": "https://ai.google.dev/gemini-api/docs/pricing",
+  "source_verified_at": "2026-07-31T17:12:00Z",
+  "notes": "Standard paid-tier list prices per 1M tokens. Output rates include thinking tokens where Google states that explicitly. Context-cache tokens are priced separately only where a cache rate is published. Batch/Flex/Priority and grounding are not emitted by this application and are intentionally not seeded.",
+  "prices": [
+    {
+      "model_pattern": "gemini-3.6-flash",
+      "model_canonical": "gemini-3.6-flash",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "1.50",
+      "output_usd_per_million": "7.50",
+      "cached_input_usd_per_million": "0.15",
+      "notes": "Standard paid tier; output includes thinking tokens."
+    },
+    {
+      "model_pattern": "gemini-3.5-flash",
+      "model_canonical": "gemini-3.5-flash",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "1.50",
+      "output_usd_per_million": "9.00",
+      "cached_input_usd_per_million": "0.15",
+      "notes": "Standard paid tier; output includes thinking tokens."
+    },
+    {
+      "model_pattern": "gemini-3.1-flash-lite",
+      "model_canonical": "gemini-3.1-flash-lite",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "0.25",
+      "output_usd_per_million": "1.50",
+      "cached_input_usd_per_million": "0.025",
+      "notes": "Standard paid tier, text/image/video pricing; audio has a distinct rate and is not inferred from generic telemetry."
+    },
+    {
+      "model_pattern": "gemini-3-flash-preview",
+      "model_canonical": "gemini-3-flash-preview",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": null,
+      "output_usd_per_million": null,
+      "cached_input_usd_per_million": null,
+      "notes": "Official pricing page did not expose an exact matching entry for this configured model identifier at verification time; intentionally unpriced until an exact official rate is added."
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "pricing_version": "google-gemini-2026-07-31-v2",
+  "source_name": "Google Gemini Developer API pricing",
+  "source_reference": "https://ai.google.dev/gemini-api/docs/pricing",
+  "source_verified_at": "2026-07-31T23:40:00Z",
+  "notes": "Standard paid-tier list prices per 1M tokens, covering every model this deployment can route to. Output rates include thinking tokens where Google states that explicitly. Pro models are priced in two context bands. Audio input has a distinct rate on several models and is NOT inferred from generic telemetry, so the text/image/video rate is used and audio-heavy traffic is under-counted rather than guessed. Models whose list price could not be confirmed for an exact resource id are seeded with null rates so they stay explicitly unpriced instead of silently wrong. Batch/Flex/Priority tiers and grounding tool fees are not emitted by this application and are intentionally not seeded. This version supersedes v1: it corrects and expands coverage of the same published list prices rather than recording a price change, so it carries v1's effective_from and historical events stay priceable.",
+  "prices": [
+    {
+      "model_pattern": "gemini-3.6-flash",
+      "model_canonical": "gemini-3.6-flash",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "1.50",
+      "output_usd_per_million": "7.50",
+      "cached_input_usd_per_million": "0.15",
+      "notes": "Standard paid tier; output includes thinking tokens."
+    },
+    {
+      "model_pattern": "gemini-3.5-flash",
+      "model_canonical": "gemini-3.5-flash",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "1.50",
+      "output_usd_per_million": "9.00",
+      "cached_input_usd_per_million": "0.15",
+      "notes": "Standard paid tier; output includes thinking tokens."
+    },
+    {
+      "model_pattern": "gemini-3.5-flash-lite",
+      "model_canonical": "gemini-3.5-flash-lite",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "0.30",
+      "output_usd_per_million": "2.50",
+      "cached_input_usd_per_million": "0.03",
+      "notes": "Standard paid tier. Routed as the default translation and simple-chat model because a free project gets 500 RPD on it."
+    },
+    {
+      "model_pattern": "gemini-3.1-flash-lite",
+      "model_canonical": "gemini-3.1-flash-lite",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "0.25",
+      "output_usd_per_million": "1.50",
+      "cached_input_usd_per_million": "0.025",
+      "notes": "Text/image/video rate. Audio input is billed at 0.50 and is not inferred from generic telemetry."
+    },
+    {
+      "model_pattern": "gemini-3-flash-preview",
+      "model_canonical": "gemini-3-flash-preview",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "0.50",
+      "output_usd_per_million": "3.00",
+      "cached_input_usd_per_million": "0.05",
+      "notes": "Text/image/video rate; audio input is billed at 1.00."
+    },
+    {
+      "model_pattern": "gemini-3.1-pro-preview",
+      "model_canonical": "gemini-3.1-pro-preview",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "context_min_tokens": 0,
+      "context_max_tokens": 200000,
+      "input_usd_per_million": "2.00",
+      "output_usd_per_million": "12.00",
+      "cached_input_usd_per_million": "0.20",
+      "notes": "Short-context band. Paid project only; a free project has zero quota for this model."
+    },
+    {
+      "model_pattern": "gemini-3.1-pro-preview",
+      "model_canonical": "gemini-3.1-pro-preview",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "context_min_tokens": 200001,
+      "input_usd_per_million": "4.00",
+      "output_usd_per_million": "18.00",
+      "cached_input_usd_per_million": "0.40",
+      "notes": "Long-context band above 200K prompt tokens."
+    },
+    {
+      "model_pattern": "gemini-2.5-flash",
+      "model_canonical": "gemini-2.5-flash",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "0.30",
+      "output_usd_per_million": "2.50",
+      "cached_input_usd_per_million": "0.03",
+      "notes": "Text/image/video rate; audio input is billed at 1.00. Routed for grounded Search because free projects have no Gemini 3 Search allowance."
+    },
+    {
+      "model_pattern": "gemini-2.5-flash-lite",
+      "model_canonical": "gemini-2.5-flash-lite",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": "0.10",
+      "output_usd_per_million": "0.40",
+      "cached_input_usd_per_million": "0.01",
+      "notes": "Text/image/video rate; audio input is billed at 0.30."
+    },
+    {
+      "model_pattern": "gemini-2.5-pro",
+      "model_canonical": "gemini-2.5-pro",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "context_min_tokens": 0,
+      "context_max_tokens": 200000,
+      "input_usd_per_million": "1.25",
+      "output_usd_per_million": "10.00",
+      "cached_input_usd_per_million": "0.125",
+      "notes": "Short-context band. Paid project only."
+    },
+    {
+      "model_pattern": "gemini-2.5-pro",
+      "model_canonical": "gemini-2.5-pro",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "context_min_tokens": 200001,
+      "input_usd_per_million": "2.50",
+      "output_usd_per_million": "15.00",
+      "cached_input_usd_per_million": "0.25",
+      "notes": "Long-context band above 200K prompt tokens."
+    },
+    {
+      "model_pattern": "antigravity-preview-05-2026",
+      "model_canonical": "antigravity-preview-05-2026",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": null,
+      "output_usd_per_million": null,
+      "cached_input_usd_per_million": null,
+      "notes": "The official pricing page exposes no per-token list rate for this preview resource id. Deliberately unpriced: its traffic is counted and reported as unpriced rather than assigned a guessed rate."
+    },
+    {
+      "model_pattern": "deep-research-pro-preview-12-2025",
+      "model_canonical": "deep-research-pro-preview-12-2025",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": null,
+      "output_usd_per_million": null,
+      "cached_input_usd_per_million": null,
+      "notes": "Google states Deep Research bills underlying model inference at standard list rates plus separate tool fees. That composite cannot be derived from generateContent telemetry alone, so it stays explicitly unpriced."
+    },
+    {
+      "model_pattern": "gemma-4-31b-it",
+      "model_canonical": "gemma-4-31b-it",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": null,
+      "output_usd_per_million": null,
+      "cached_input_usd_per_million": null,
+      "notes": "Open model with no published per-token Developer API list rate; intentionally unpriced."
+    },
+    {
+      "model_pattern": "gemma-4-26b-a4b-it",
+      "model_canonical": "gemma-4-26b-a4b-it",
+      "traffic_type": "standard",
+      "effective_from": "2026-07-09T00:00:00+00:00",
+      "input_usd_per_million": null,
+      "output_usd_per_million": null,
+      "cached_input_usd_per_million": null,
+      "notes": "Open model with no published per-token Developer API list rate; intentionally unpriced."
+    }
+  ]
+}

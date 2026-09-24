@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Refuse any عیار commit that does not say which update it belongs to.
+
+This is the cheapest structural guarantee in the whole system. An agent cannot
+"forget" to declare its work, cannot invent an id to slip a change past the
+catalogue, and cannot bundle five unrelated fixes under one name — because the
+commit simply does not happen.
+
+It applies ONLY to commits that touch files the عیار image is built from. The
+rest of the repository is Mohsen's personal app — notes, finance, music, the
+bot — and putting a release ceremony in front of those commits would be noise
+with no safety in it.
+
+Bypassing this is `--no-verify`, which is visible in the reflog, and the queue
+catches the result anyway: a commit with no trailer becomes a "loose" commit
+that blocks publishing everything after it until it is given a name. So the
+hook is a helpful wall, and ayar_queue.select is the wall that actually holds.
+"""
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+TRAILER_RE = re.compile(r"^\s*Ayar-Update\s*:\s*(.+?)\s*$", re.IGNORECASE | re.M)
+ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+
+# Anything here changes what a customer's browser runs. Kept explicit rather
+# than "everything", so a change to the personal app never asks for an id.
+TOP_LEVEL_PREFIXES = ("gold_", "ayar_")          # gold_shop.py, ayar_web.py, …
+DIRECTORY_PREFIXES = ("gold-fonts/",)
+PUBLIC_PREFIXES = ("public/gold", "public/ayar-")
+WATCHED_EXACT = {"Dockerfile", "ayar_features.json"}
+
+
+def touches_ayar(paths):
+    for p in paths:
+        if p in WATCHED_EXACT:
+            return True
+        if p.startswith(PUBLIC_PREFIXES) or p.startswith(DIRECTORY_PREFIXES):
+            return True
+        if "/" not in p and p.startswith(TOP_LEVEL_PREFIXES):
+            return True
+    return False
+
+
+def staged_paths():
+    proc = subprocess.run(["git", "diff", "--cached", "--name-only"],
+                          stdout=subprocess.PIPE, text=True)
+    return [p.strip() for p in (proc.stdout or "").splitlines() if p.strip()]
+
+
+def staged_catalogue():
+    """The catalogue as this commit will leave it, not as the worktree has it.
+
+    Reading the worktree would let a commit that adds the entry and the code
+    together be refused, which is exactly the shape a good commit has.
+    """
+    proc = subprocess.run(["git", "show", ":ayar_features.json"],
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                          text=True)
+    raw = proc.stdout
+    if not raw.strip():
+        try:
+            raw = Path("ayar_features.json").read_text(encoding="utf-8")
+        except OSError:
+            return None
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return None
+    return {e.get("id") for e in (data.get("updates") or data.get("features") or [])}
+
+
+def fail(*lines):
+    sys.stderr.write("\n".join(lines) + "\n")
+    sys.exit(1)
+
+
+def main():
+    message = Path(sys.argv[1]).read_text(encoding="utf-8")
+    if message.lstrip().startswith(("Merge ", "Revert ", "fixup!", "squash!")):
+        return 0
+
+    paths = staged_paths()
+    if not paths or not touches_ayar(paths):
+        return 0
+
+    ids = [m.strip() for m in TRAILER_RE.findall(message)]
+    if not ids:
+        fail(
+            "",
+            "✋ این کامیت فایل‌های عیار را تغییر می‌دهد ولی نگفته مال کدام آپدیت است.",
+            "",
+            "   آخر پیام کامیت این خط را اضافه کن:",
+            "",
+            "       Ayar-Update: <شناسه>",
+            "",
+            "   شناسه باید از قبل در ayar_features.json باشد (عنوان، توضیح،",
+            "   area و risk). اگر این کار یک آپدیت تازه است، اول رکوردش را در",
+            "   همان فایل بساز و در همین کامیت بگذار.",
+            "",
+            "   فایل‌های عیار در این کامیت: %s" % "، ".join(paths[:8]),
+            "")
+    if len(ids) > 1:
+        fail("", "✋ یک کامیت فقط به یک آپدیت تعلق دارد؛ %d تا نوشته شده: %s"
+             % (len(ids), "، ".join(ids)),
+             "   کار را به کامیت‌های جدا بشکن.", "")
+
+    uid = ids[0]
+    if not ID_RE.match(uid):
+        fail("", "✋ شناسهٔ «%s» معتبر نیست." % uid,
+             "   باید با حرف کوچک شروع شود و فقط حروف کوچک، رقم و _ داشته باشد.", "")
+
+    catalogue = staged_catalogue()
+    if catalogue is None:
+        fail("", "✋ ayar_features.json خوانده نشد یا JSON معتبر نیست.", "")
+    if uid not in catalogue:
+        fail(
+            "",
+            "✋ آپدیت «%s» در ayar_features.json نیست." % uid,
+            "",
+            "   هیچ تغییری بدون شناسنامه منتشر نمی‌شود، پس بدون شناسنامه هم",
+            "   کامیت نمی‌شود. رکوردش را اضافه کن و در همین کامیت بگذار:",
+            "",
+            '       {"id": "%s", "title": "…", "detail": "…",' % uid,
+            '        "area": "…", "risk": "low|medium|high",',
+            '        "added": "YYYY-MM-DD", "dependencies": []}',
+            "")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

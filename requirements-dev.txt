@@ -1,0 +1,7 @@
+# What the عیار code and its test suites import beyond the standard library.
+# Production installs its packages in the Dockerfile (python:3.12-alpine); the
+# rest of that list (wallet, R2, MTProto, yt-dlp, Shazam) belongs to the
+# personal app, is imported lazily, and is not needed to develop or test عیار.
+Pillow            # receipts, custom logos, receipt photos (gold_shop, gold_pdf, ayar_billing)
+cryptography      # Web Push VAPID signing (gold_push)
+tzdata            # zoneinfo "Asia/Tehran" on machines without /usr/share/zoneinfo

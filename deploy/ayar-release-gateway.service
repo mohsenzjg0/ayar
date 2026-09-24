@@ -1,0 +1,30 @@
+[Unit]
+Description=Ayar stable release gateway and publisher control plane
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/usr/local/lib/ayar-release-control
+EnvironmentFile=/etc/ayar-release-gateway.env
+ExecStart=/usr/bin/python3 /usr/local/lib/ayar-release-control/ayar_gateway.py
+Restart=always
+RestartSec=2
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/ayar-releases
+ReadOnlyPaths=/opt/mohsen-app/data
+InaccessiblePaths=/run/docker.sock /var/run/docker.sock
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=256M
+CPUQuota=40%
+TasksMax=80
+
+[Install]
+WantedBy=multi-user.target

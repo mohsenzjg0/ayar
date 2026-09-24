@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<!--
+  «عیار» — the front door.
+
+  Deliberately its own screen and NOT the system's /login: the person who runs
+  this shop must never be shown a form that asks for the admin's password.
+-->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>ورود — عیار</title>
+<meta name="description" content="عیار — دفتر طلا و جواهر. حسابداری طلا، موجودی، مشتریان، حواله و مطالبات.">
+<meta property="og:title" content="عیار">
+<meta property="og:description" content="دفتر طلا و جواهر. حسابداری طلا، موجودی، مشتریان و حواله در یک جا.">
+<meta property="og:image" content="https://ayardevelop.com/icon-512.png?v=ayar3">
+<meta property="og:url" content="https://ayardevelop.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:site_name" content="عیار">
+<link rel="manifest" href="/apps/gold/gold.webmanifest">
+<script>
+/* A manifest alone is enough for recent Chrome to offer "Add to home screen",
+   but that fallback is a browser shortcut. Make the worker active before our
+   install button appears, so «نصب» means the Android app/WebAPK experience. */
+window.AYAR_WORKER_READY = ('serviceWorker' in navigator
+  ? navigator.serviceWorker.register('/apps/gold/service-worker.js?app=gold',
+      {scope:'/apps/gold/'}).then(function(){return navigator.serviceWorker.ready})
+      .then(function(){return true},function(){return false})
+  : Promise.resolve(false));
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عیار">
+<link rel="apple-touch-icon" href="/apps/gold/icon-180.png?v=ayar3">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" href="/apps/gold/icon-32.png?v=ayar3" sizes="32x32">
+<link rel="icon" type="image/png" href="/apps/gold/icon-64.png?v=ayar3" sizes="64x64">
+<link rel="preload" href="/apps/gold/mark.webp?v=ayar3" as="image" fetchpriority="high">
+<link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/Vazirmatn.woff2') format('woff2');}
+
+/* ── Tokens ───────────────────────────────────────────────────────────────
+   The same vocabulary the rest of the system speaks (صرافی‌ها, اکانت‌ها):
+   a tinted ground lit by two soft lights, translucent panes with a rim of
+   light along the top edge, one accent, and a spring under anything a finger
+   can touch. The ground here is the navy the app icon is painted on, so the
+   splash, the icon and this page are one surface. */
+:root{
+  --bg:#05070d;
+  --bg-tint-a:rgba(94,124,255,.17);
+  --bg-tint-b:rgba(167,139,250,.13);
+  --surface:#0d1423;
+  --surface-2:#121b2d;
+  --surface-3:#1b2743;
+  --ink:#f3f6ff;
+  --ink-soft:#ccd6ee;
+  --ink-muted:#aeb9d1;
+  --ink-faint:#6f7c99;
+  --border:rgba(151,170,214,.18);
+  --hairline:rgba(151,170,214,.1);
+  --accent:#5e7cff;
+  --accent-soft:#a9b8ff;
+  --accent-bg:rgba(94,124,255,.14);
+  --accent-ink:#ffffff;
+  --ayar-gold:#ffd86d;
+  --ayar-amber:#e79a25;
+  --ayar-deep:#8b4708;
+  --ayar-glow:rgba(255,178,42,.35);
+  --success:#32d583;
+  --error:#ff5e68;
+  --glass-base:rgba(12,18,31,.8);
+  --glass-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  --glass-brd:rgba(255,255,255,.12);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,.11);
+  --sh-md:0 6px 18px rgba(0,0,0,.42), 0 24px 52px -28px rgba(0,0,0,.8);
+  --sh-key:0 13px 30px -12px rgba(105,119,255,.72);
+  --r-sm:12px; --r-md:16px; --r-lg:22px; --r-xl:28px;
+  --spring:cubic-bezier(.32,1.42,.44,1);
+  --ease:cubic-bezier(.22,.9,.35,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Vazirmatn',-apple-system,system-ui,sans-serif;
+  display:flex;align-items:flex-start;justify-content:center;
+  /* Keep one visual anchor for every step of the door. The recovery pane is
+     taller than the login pane; centring each pane independently used to move
+     the whole mark + card about 70px the instant «فراموشی رمز» was opened.
+     756px is the measured height of the tallest phone composition. On a tall
+     screen it is centred as one stable slot; on a short one the 28px safe gap
+     wins and the page simply scrolls. Content and error rows may now grow only
+     DOWN, never pull the whole door out from under the user's finger. */
+  padding:max(28px,calc((100dvh - 756px)/2)) 16px
+    calc(28px + env(safe-area-inset-bottom,0px));
+  min-height:100dvh;
+}
+/* The two lights. Fixed, so they never scroll away from under the card. */
+body::before{
+  content:'';position:fixed;inset:-30% -10% auto -10%;height:78vh;
+  background:
+    radial-gradient(60% 55% at 72% 12%, var(--bg-tint-a), transparent 70%),
+    radial-gradient(52% 48% at 18% 4%, var(--bg-tint-b), transparent 72%);
+  pointer-events:none;z-index:0;filter:blur(6px);
+}
+button,input,select{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{width:100%;max-width:400px;position:relative;z-index:1}
+.installrow{text-align:center;margin-top:16px}
+.installtip{margin:8px auto 0;max-width:330px;font-size:12.5px;line-height:1.9;opacity:.75}
+
+/* ── brand ─────────────────────────────────────────────────────────────── */
+.brand{text-align:center;margin-bottom:22px}
+.mark-stage{position:relative;width:112px;height:112px;margin:0 auto 8px;
+  display:grid;place-items:center;isolation:isolate;contain:layout paint;
+  animation:markStageIn .76s var(--spring) both}
+.mark-stage::before{content:'';position:absolute;inset:12px;border-radius:50%;
+  background:radial-gradient(circle,var(--ayar-glow),transparent 70%)}
+.mark-ring{position:absolute;inset:5px;border-radius:50%;
+  border:1.5px solid var(--ayar-gold);border-top-color:transparent;
+  border-left-color:var(--ayar-amber);opacity:.8;
+  box-shadow:0 0 22px var(--ayar-glow);
+  /* Mohsen: «در سایت اون دایره زیاد نمی‌چرخه، بعد از یکی دو دور
+     استاپ می‌شه». It was literally two turns. One slow, endless orbit
+     reads as a crest that is alive rather than a spinner that gave
+     up — a single composited rotation on a 102px ring, and this page
+     is a door, not the app. */
+  animation:markOrbit 4.8s linear infinite .25s}
+.mark{position:relative;z-index:2;width:98px;height:98px;display:block;
+  object-fit:contain;transform:translateZ(0);
+  animation:markFloat 2.5s var(--ease) 3 .6s}
+.mark-spark{position:absolute;z-index:3;width:6px;height:6px;border-radius:50%;
+  background:var(--ayar-gold);box-shadow:0 0 11px var(--ayar-gold);
+  animation:markSpark 2.1s var(--ease) 3 .6s}
+.mark-spark.s1{top:12px;right:9px}.mark-spark.s2{bottom:17px;left:7px;
+  width:4px;height:4px;animation-delay:1s}
+@keyframes markStageIn{from{opacity:0;transform:translateY(12px) scale(.66) rotate(-9deg)}}
+@keyframes markOrbit{to{transform:rotate(360deg)}}
+@keyframes markFloat{0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-5px,0)}}
+@keyframes markSpark{0%,100%{opacity:0;transform:scale(.25)}
+  34%,62%{opacity:1;transform:scale(1)}}
+.brand h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(180deg,var(--ayar-gold),var(--ayar-amber) 64%,var(--ayar-deep));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:6px 0 0;font-size:12.5px;color:var(--ink-muted)}
+
+/* ── the pane ──────────────────────────────────────────────────────────── */
+.card{
+  background-color:var(--glass-base);background-image:var(--glass-image);
+  backdrop-filter:saturate(180%) blur(22px);
+  -webkit-backdrop-filter:saturate(180%) blur(22px);
+  border:1px solid var(--glass-brd);border-radius:var(--r-xl);
+  padding:20px 18px;box-shadow:var(--sh-md),var(--glass-rim);
+  animation:cardIn .55s var(--ease) both .06s;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.26);padding:4px;
+  border-radius:14px;border:1px solid var(--hairline);margin-bottom:18px;
+  position:relative}
+.seg button{flex:1;padding:10px 6px;border-radius:11px;font-size:13.5px;
+  font-weight:700;color:var(--ink-muted);position:relative;z-index:1;
+  transition:color .2s var(--ease)}
+.seg button.on{color:var(--accent-ink)}
+/* The thumb has to be RIGHT before anything has been measured. `slide()`
+   refines it from the real button box (the two login labels are different
+   widths), but a control whose selection only appears after a resize, a click
+   or a layout pass is a control that reads as «nothing is selected» — which
+   is exactly how the ایمیل/پیامک choice used to look on first open. So the
+   default here is the geometry of two equal halves, which is the truth for
+   every seg in this page that is never measured. */
+.seg .thumb{position:absolute;top:4px;bottom:4px;border-radius:11px;
+  right:4px;width:calc(50% - 6px);
+  background:linear-gradient(180deg,var(--accent-soft),var(--accent));
+  box-shadow:var(--sh-key);transition:right .34s var(--spring),width .34s var(--spring)}
+.seg[data-sel="1"] .thumb{right:calc(50% + 2px)}
+/* A channel with no sender behind it. `aria-disabled`, NOT `disabled`: a
+   disabled button fires no click, and a pill that silently swallows the tap
+   teaches nothing — the whole point is that pressing it explains itself. So it
+   stays focusable and clickable and only the STATE says it is closed, which is
+   also why the styling hangs off the aria attribute rather than a class: the
+   accessibility tree and the eye cannot then disagree. */
+.seg button[aria-disabled="true"]{opacity:.42;cursor:not-allowed;
+  text-decoration:line-through;text-decoration-thickness:1px}
+.chan-note{margin-top:7px;font-size:11px;line-height:1.7;
+  color:var(--ink-muted);display:flex;gap:5px;align-items:flex-start}
+.chan-note::before{content:'⌛';opacity:.8;font-size:10.5px;line-height:1.85}
+
+.pane{display:none;animation:paneIn .32s var(--ease) both}
+.pane.on{display:block}
+@keyframes paneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.f{margin-bottom:11px}
+.f label{display:block;font-size:11.5px;color:var(--ink-muted);
+  margin-bottom:6px;font-weight:700}
+.f input{width:100%;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 13px;
+  outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+.f input:focus{border-color:var(--accent);background:var(--surface-3);
+  box-shadow:0 0 0 3px var(--accent-bg)}
+.f input::placeholder{color:var(--ink-faint)}
+/* «ایمیل و رمز خلاف هم هستند؛ یکی راست‌چین، یکی چپ‌چین.» Every field on
+   these cards now starts at the right, like its label. What is typed into
+   them — a number, an email, a password — is still Latin and still runs left
+   to right inside the field, so a revealed «pass123!» cannot come out as
+   «!pass123». */
+.f input.ltr,.pw-wrap input{direction:ltr;text-align:right;unicode-bidi:isolate}
+.pw-wrap{position:relative;display:flex;align-items:center;width:100%}
+.pw-wrap input{width:100%;padding-left:42px !important}
+.pw-toggle{position:absolute;left:8px;top:50%;transform:translateY(-50%);
+  background:transparent;border:none;padding:6px;cursor:pointer;color:var(--ink-muted);
+  display:inline-flex;align-items:center;justify-content:center;border-radius:8px;
+  line-height:0;transition:color .18s,background .18s;z-index:2;outline:none}
+.pw-toggle:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.pw-toggle:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px}
+.pw-toggle svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pw-toggle svg[hidden]{display:none !important}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+.btn{display:block;width:100%;padding:14px;border-radius:16px;font-size:15px;
+  font-weight:800;background:linear-gradient(180deg,var(--accent-soft),var(--accent));
+  color:var(--accent-ink);margin-top:14px;box-shadow:var(--sh-key);
+  transition:transform .18s var(--spring),opacity .2s,box-shadow .2s}
+.btn:active{transform:scale(.965)}
+.btn[disabled]{opacity:.5;box-shadow:none}
+.btn.ghost{background:var(--surface-2);color:var(--ink);
+  border:1px solid var(--border);box-shadow:none}
+.linkrow{display:flex;justify-content:space-between;align-items:center;
+  margin-top:13px;gap:10px}
+.link{font-size:12px;font-weight:700;color:var(--accent);padding:4px 2px}
+.link.mute{color:var(--ink-muted);font-weight:600}
+/* A resend link is disabled for the first minute, and a disabled control that
+   looks exactly like an enabled one is a control people tap and then distrust. */
+.link[disabled]{color:var(--ink-faint);opacity:.55;cursor:default}
+
+/* ── the demo promise ──────────────────────────────────────────────────── */
+.promo{display:flex;gap:11px;align-items:flex-start;padding:12px 13px;
+  border-radius:var(--r-md);background:var(--accent-bg);
+  border:1px solid rgba(94,124,255,.26);margin-bottom:15px}
+.promo .ic{font-size:19px;line-height:1.2}
+.promo b{display:block;font-size:12.5px;margin-bottom:3px;color:var(--accent-soft)}
+.promo span{font-size:11px;color:var(--ink-soft);line-height:1.85}
+/* A promo that is only a headline: the icon lines up with the middle of it
+   rather than hanging above a paragraph that is no longer there. */
+.promo.solo{align-items:center}
+.promo.solo b{margin-bottom:0}
+
+/* ── the one-time code ─────────────────────────────────────────────────── */
+.otp{display:flex;gap:8px;direction:ltr;justify-content:center;margin:4px 0 6px}
+.otp input{width:46px;height:56px;text-align:center;font-size:22px;
+  font-weight:800;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:14px;outline:none;padding:0;
+  transition:border-color .18s,box-shadow .18s,transform .18s var(--spring)}
+.otp input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);
+  transform:translateY(-2px)}
+.otp input.has{border-color:rgba(94,124,255,.55);color:var(--accent-soft)}
+.sentto{text-align:center;font-size:12px;color:var(--ink-soft);
+  margin:2px 0 14px;line-height:1.9}
+.sentto b{color:var(--accent-soft);direction:ltr;unicode-bidi:isolate;
+  display:inline-block}
+/* Two clocks, and they are not the same clock: the wait until another code
+   may be asked for, and how long the code in hand is still worth. */
+.timer{text-align:center;font-size:12px;color:var(--ink-soft);margin-top:11px;
+  min-height:19px;line-height:1.6}
+.timer.ready{color:var(--success)}
+.timer-sub{text-align:center;font-size:11px;color:var(--ink-faint);
+  margin-top:3px;min-height:16px}
+.timer-sub.dead{color:var(--error)}
+/* A clock inside a Persian sentence: «۰۱:۵۹» is one left-to-right run and has
+   to be isolated, or the colon lets the surrounding RTL text reorder it. */
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block;
+  font-variant-numeric:tabular-nums;font-weight:700}
+/* An inline error belongs under the field it is about, not at the foot of the
+   card where the eye has already left. */
+.ferr{font-size:11.5px;color:var(--error);margin:-5px 0 9px;line-height:1.75;
+  min-height:0;overflow:hidden}
+.ferr:empty{margin:0}
+.f input[aria-invalid="true"]{border-color:var(--error);
+  box-shadow:0 0 0 3px rgba(255,94,104,.14)}
+
+.msg{margin-top:13px;font-size:12.5px;text-align:center;min-height:18px;
+  line-height:1.8;transition:color .2s}
+.msg.bad{color:var(--error)}
+.msg.good{color:var(--success)}
+
+.hidden{display:none!important}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<!--AYAR-TEST-LANE-NOTICE-->
+<div class="wrap">
+  <div class="brand">
+    <div class="mark-stage" aria-hidden="true"><i class="mark-ring"></i><img
+      class="mark" src="/apps/gold/mark.webp?v=ayar3" width="98" height="98" alt=""><i
+      class="mark-spark s1"></i><i class="mark-spark s2"></i></div>
+    <h1>عیار</h1>
+    <p>دفتر طلا و جواهر</p>
+  </div>
+
+  <div class="card" id="card">
+    <div class="seg" id="seg">
+      <span class="thumb" id="thumb"></span>
+      <button type="button" class="on" data-tab="in">ورود</button>
+      <button type="button" data-tab="up">ساخت حساب</button>
+    </div>
+
+    <!-- ورود ------------------------------------------------------------ -->
+    <div class="pane on" id="pane-in">
+      <form id="form-in" method="post" action="#" autocomplete="on">
+        <div class="f"><label for="i_user">شمارهٔ موبایل یا ایمیل</label>
+          <input id="i_user" name="username" class="ltr" autocomplete="username"
+                 inputmode="email" autocapitalize="none" spellcheck="false"
+                 placeholder="0912... یا you@example.com"></div>
+        <div class="f"><label for="i_pass">رمز</label>
+          <div class="pw-wrap">
+            <input id="i_pass" name="password" type="password"
+                   autocomplete="current-password" placeholder="رمز عبور">
+            <button type="button" class="pw-toggle" aria-label="نمایش رمز" aria-controls="i_pass" aria-pressed="false">
+              <svg class="eye-show" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-hide" viewBox="0 0 24 24" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn" type="submit" id="btn-in">ورود</button>
+      </form>
+      <div class="linkrow">
+        <button type="button" class="link" data-go="fg">رمزم را فراموش کردم</button>
+        <button type="button" class="link mute" data-tab="up">حساب نداری؟</button>
+      </div>
+    </div>
+
+    <!-- ساخت حساب -------------------------------------------------------- -->
+    <div class="pane" id="pane-up">
+      <div class="promo solo">
+        <div class="ic">🎁</div>
+        <div><b id="promo-days">کاملِ عیار، رایگان</b></div>
+      </div>
+      <form id="form-up" method="post" action="#" autocomplete="on">
+        <div class="f"><label for="u_phone">شمارهٔ موبایل</label>
+          <input id="u_phone" class="ltr" type="tel" autocomplete="tel"
+                 inputmode="tel" placeholder="09123456789"></div>
+        <div class="f"><label for="u_email">ایمیل</label>
+          <input id="u_email" class="ltr" type="email" autocomplete="email"
+                 autocapitalize="none" spellcheck="false" placeholder="you@example.com"></div>
+        <div class="f2">
+          <div class="f"><label for="u_pass">رمز (۸ نویسه به بالا)</label>
+            <div class="pw-wrap">
+              <input id="u_pass" name="password" type="password" autocomplete="new-password">
+              <button type="button" class="pw-toggle" aria-label="نمایش رمز" aria-controls="u_pass" aria-pressed="false">
+                <svg class="eye-show" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-hide" viewBox="0 0 24 24" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="f"><label for="u_pass2">تکرار رمز</label>
+            <div class="pw-wrap">
+              <input id="u_pass2" type="password" autocomplete="new-password">
+              <button type="button" class="pw-toggle" aria-label="نمایش رمز" aria-controls="u_pass2" aria-pressed="false">
+                <svg class="eye-show" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-hide" viewBox="0 0 24 24" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="btn" type="submit" id="btn-up">ساختن حساب و شروع</button>
+      </form>
+      <div class="linkrow">
+        <span></span>
+        <button type="button" class="link mute" data-tab="in">حساب داری؟ وارد شو</button>
+      </div>
+    </div>
+
+    <!-- بازیابی رمز، مرحلهٔ ۱ -------------------------------------------- -->
+    <div class="pane" id="pane-fg">
+      <div class="promo">
+        <div class="ic">🔑</div>
+        <div><b>بازیابی رمز</b>
+          <span>یک کد شش‌رقمی برایت فرستاده می‌شود و با همان، رمز تازه
+            می‌گذاری.</span></div>
+      </div>
+      <form id="form-fg" method="post" action="#">
+        <div class="f"><label for="g_ident">شمارهٔ موبایل یا ایمیل</label>
+          <input id="g_ident" class="ltr" inputmode="email" autocapitalize="none" spellcheck="false"
+                 placeholder="0912... یا you@example.com"
+                 aria-describedby="fg_err"></div>
+        <div class="ferr" id="fg_err" role="alert" aria-live="polite"></div>
+        <div class="f"><label id="chan_l">کد کجا برسد؟</label>
+          <div class="seg" style="margin:0" id="chan" data-sel="0"
+               role="group" aria-labelledby="chan_l">
+            <span class="thumb" id="chanthumb"></span>
+            <button type="button" class="on" data-chan="email"
+                    aria-pressed="true">ایمیل</button>
+            <button type="button" data-chan="phone"
+                    aria-pressed="false"
+                    aria-describedby="chan_note">پیامک</button>
+          </div>
+          <!-- A permanent state note, not an error: the pill is dimmed and
+               this says why, so the closed door is understandable before it
+               is pushed as well as after. -->
+          <div class="chan-note" id="chan_note" hidden></div></div>
+        <button class="btn" type="submit" id="btn-fg">فرستادن کد</button>
+      </form>
+      <div class="linkrow"><span></span>
+        <button type="button" class="link mute" data-tab="in">برگرد به ورود</button></div>
+    </div>
+
+    <!-- بازیابی رمز، مرحلهٔ ۲ -------------------------------------------- -->
+    <div class="pane" id="pane-cd">
+      <div class="sentto" id="sentto"></div>
+      <form id="form-cd" method="post" action="#">
+        <!-- Six boxes and NO `maxlength`. A six-digit code pasted into a
+             maxlength=1 field is truncated to one character by the browser
+             BEFORE anything can read it — the other five never reach any
+             handler, which is exactly the «only one digit arrives» fault.
+             The length is enforced in JS instead, where the whole string is
+             still there to be spread across the row. `one-time-code` stays
+             on the first box only: on Safari, six boxes all offering the
+             same suggestion each receive the full code and each spread it
+             from its own position. -->
+        <div class="otp" id="otp">
+          <input type="text" inputmode="numeric" autocomplete="one-time-code"
+                 aria-label="رقم ۱ کد">
+          <input type="text" inputmode="numeric" autocomplete="off"
+                 aria-label="رقم ۲ کد">
+          <input type="text" inputmode="numeric" autocomplete="off"
+                 aria-label="رقم ۳ کد">
+          <input type="text" inputmode="numeric" autocomplete="off"
+                 aria-label="رقم ۴ کد">
+          <input type="text" inputmode="numeric" autocomplete="off"
+                 aria-label="رقم ۵ کد">
+          <input type="text" inputmode="numeric" autocomplete="off"
+                 aria-label="رقم ۶ کد">
+        </div>
+        <div class="timer" id="t_resend" aria-live="polite"></div>
+        <div class="timer-sub" id="t_life"></div>
+        <div style="height:8px"></div>
+        <div class="f2" id="cd-pw">
+          <div class="f"><label for="c_pass">رمز تازه</label>
+            <div class="pw-wrap">
+              <input id="c_pass" type="password" autocomplete="new-password">
+              <button type="button" class="pw-toggle" aria-label="نمایش رمز" aria-controls="c_pass" aria-pressed="false">
+                <svg class="eye-show" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-hide" viewBox="0 0 24 24" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="f"><label for="c_pass2">تکرار رمز</label>
+            <div class="pw-wrap">
+              <input id="c_pass2" type="password" autocomplete="new-password">
+              <button type="button" class="pw-toggle" aria-label="نمایش رمز" aria-controls="c_pass2" aria-pressed="false">
+                <svg class="eye-show" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-hide" viewBox="0 0 24 24" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="btn" type="submit" id="btn-cd">ثبت رمز تازه</button>
+      </form>
+      <div class="linkrow">
+        <button type="button" class="link" id="resend" disabled>ارسال دوبارهٔ کد</button>
+        <button type="button" class="link mute" data-tab="in" id="cd-cancel">انصراف</button>
+      </div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <!-- The door is where a shopkeeper who DELETED the app stands: he opens the
+       address, signs in, and the tile is not on his home screen any more.
+       Shown only once the browser has proved it can install. -->
+  <div class="installrow" id="installRow" hidden>
+    <button type="button" class="link" id="installCta">نصب عیار روی این دستگاه</button>
+    <p class="installtip" id="installTip" hidden>در Safari: دکمهٔ اشتراک‌گذاری را
+      بزن، «افزودن به صفحهٔ اصلی» و بعد «افزودن».</p>
+  </div>
+
+</div>
+
+<script>window.GOLD_TRIAL_DAYS = 30;</script>
+<script>window.GOLD_CHANNELS_DOWN = {"phone":1};</script>
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+(function(){
+  var n = Number(window.GOLD_TRIAL_DAYS) || 0, el = $('promo-days');
+  if(n && el)
+    el.textContent = n.toLocaleString('fa-IR') + ' روز، کاملِ عیار، رایگان';
+})();
+var busy = false, TAB = 'in', CHAN = 'email', TICK = null;
+/* Which recovery channels have no sender behind them, straight from the
+   server (`_CHANNEL_LIVE` in gold_shop.py) — never a second opinion held
+   here. The inline default already says «phone», so the pill is dimmed in the
+   first paint even if that script tag were somehow not substituted. */
+var CHAN_DOWN = window.GOLD_CHANNELS_DOWN || {};
+var CHAN_DOWN_WHY = {phone: 'ارسال پیامک موقتاً در دسترس نیست.'};
+
+/* The live recovery challenge, or null. Everything the OTP screen draws comes
+   out of this ONE object and every field in it is either the server's own
+   word or derived from it — there is no second copy of «how long is left»
+   anywhere on this page. See `nowServer()`. */
+var CD = null;
+var RESET_KEY = 'ayar.reset.v1';
+
+/* ── the small feedback layer ──────────────────────────────────────────────
+   The same two-line idea as the rest of the system: one call site for «that
+   happened», sound and haptics together, always best-effort so feedback can
+   never break the action that asked for it. The full engine lives in the app;
+   the door only needs three cues. */
+var AC = null, CUES = {
+  tap:[[900,1020,0,.045,.03]],
+  ok:[[523,548,0,.16,.04],[659,690,.045,.18,.034],[784,822,.09,.2,.03]],
+  bad:[[300,190,0,.15,.05],[150,110,.03,.17,.03]]
+};
+function beep(cue){
+  try{
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if(!Ctor) return;
+    if(!AC) AC = new Ctor();
+    if(AC.state === 'suspended') AC.resume();
+    var now = AC.currentTime + .005;
+    (CUES[cue]||[]).forEach(function(s){
+      var o = AC.createOscillator(), g = AC.createGain();
+      var t0 = now + s[2], t1 = t0 + s[3];
+      o.frequency.setValueAtTime(s[0], t0);
+      try{ o.frequency.exponentialRampToValueAtTime(s[1], t1); }catch(e){}
+      g.gain.setValueAtTime(.0001, t0);
+      g.gain.linearRampToValueAtTime(s[4]*4.5, t0 + .015);
+      try{ g.gain.exponentialRampToValueAtTime(.0001, t1); }catch(e){}
+      o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t1 + .02);
+    });
+  }catch(e){}
+}
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function fx(cue, haptic){ beep(cue); if(haptic) buzz(haptic); }
+
+function say(text, cls){
+  var m = $('msg');
+  m.textContent = text || '';
+  m.className = 'msg' + (cls ? ' ' + cls : '');
+  if(cls === 'bad'){
+    fx('bad', [30,40,30]);
+  }
+}
+
+/* The segmented thumb is positioned from the REAL button box rather than from
+   a percentage: the two labels are different widths, and a half-and-half
+   thumb sits visibly off-centre under «ساخت حساب». */
+function slide(segId, thumbId, btn){
+  var seg = $(segId), thumb = $(thumbId);
+  if(!seg || !thumb || !btn) return;
+  var sr = seg.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  /* A hidden pane measures as zero, and writing that as an INLINE width would
+     beat the stylesheet's two-equal-halves default and paint no thumb at all.
+     Measuring is a refinement here, never the source of truth. */
+  if(br.width <= 0 || sr.width <= 0) return;
+  thumb.style.width = br.width + 'px';
+  thumb.style.right = (sr.right - br.right) + 'px';
+}
+
+function tab(which){
+  TAB = which;
+  ['in','up','fg','cd'].forEach(function(k){
+    $('pane-' + k).classList.toggle('on', k === which);
+  });
+  /* The segmented control only speaks for its own two panes; the reset flow
+     is downstream of «ورود» and keeps that button lit. */
+  var segKey = (which === 'up' || (which === 'cd' && CD && CD.mode === 'signup'))
+    ? 'up' : 'in';
+  var btns = $('seg').querySelectorAll('button'), hit = null;
+  for(var i=0;i<btns.length;i++){
+    var on = btns[i].getAttribute('data-tab') === segKey;
+    btns[i].classList.toggle('on', on);
+    if(on) hit = btns[i];
+  }
+  slide('seg', 'thumb', hit);
+  say('');
+  /* The channel control lives in a pane that was display:none until this
+     line, so THIS is the first moment its thumb can be measured. The default
+     already has it painted on «ایمیل»; this only sharpens the geometry. */
+  if(which === 'fg') setChannel(CHAN, true);
+  if(which === 'cd'){
+    cdPaint();
+    setTimeout(function(){ $('otp').children[0].focus(); }, 260);
+  }
+}
+
+/* ── the recovery channel, from one place ─────────────────────────────────
+   State, paint and accessibility all move together here. They used to be
+   three: `CHAN` said «email» from the first line, the markup said «on», and
+   the thumb — which is what the eye actually reads — was never positioned
+   until something was clicked, so the control opened looking untouched while
+   the code had already decided. */
+function chanWhy(ch){
+  return CHAN_DOWN_WHY[ch] || 'این روش موقتاً در دسترس نیست.';
+}
+
+/* Runs once, before anything is selected. Marks every closed channel in the
+   accessibility tree — which is also what the stylesheet paints from, so the
+   dimmed pill and the announced state cannot drift apart — and writes the one
+   sentence that explains it under the control. */
+function paintChannels(){
+  var seg = $('chan'), bs = seg.querySelectorAll('button'), why = [];
+  for(var i = 0; i < bs.length; i++){
+    var ch = bs[i].getAttribute('data-chan');
+    if(!CHAN_DOWN[ch]){
+      bs[i].removeAttribute('aria-disabled');
+      bs[i].removeAttribute('title');
+      continue;
+    }
+    bs[i].setAttribute('aria-disabled', 'true');
+    bs[i].setAttribute('title', chanWhy(ch));
+    why.push(chanWhy(ch));
+  }
+  var note = $('chan_note');
+  note.textContent = why.join(' ');
+  note.hidden = !why.length;
+}
+
+function setChannel(ch, quiet){
+  var want = (ch === 'phone') ? 'phone' : 'email';
+  /* A closed channel can never become the selection — not from a click (the
+     handler below stops that one earlier, and loudly), not from a restored
+     challenge, not from a stray call. This is the backstop, not the message:
+     falling back silently is only acceptable because nothing a person did
+     reaches this line. */
+  if(CHAN_DOWN[want]) want = 'email';
+  CHAN = want;
+  var seg = $('chan'), bs = seg.querySelectorAll('button'), hit = null, idx = 0;
+  for(var i = 0; i < bs.length; i++){
+    var on = bs[i].getAttribute('data-chan') === CHAN;
+    bs[i].classList.toggle('on', on);
+    bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    if(on){ hit = bs[i]; idx = i; }
+  }
+  seg.setAttribute('data-sel', String(idx));
+  slide('chan', 'chanthumb', hit);
+  if(!quiet) fgCheck(false);
+}
+
+document.addEventListener('click', function(ev){
+  var el = ev.target.closest('[data-tab],[data-go],[data-chan]');
+  if(!el) return;
+  if(el.hasAttribute('data-chan')){
+    var ch = el.getAttribute('data-chan');
+    /* Closed: say so and change NOTHING. Quietly selecting email instead
+       would be the same tap doing something nobody asked for, and the screen
+       would then be lying about which channel was chosen. `say(..,'bad')`
+       carries its own feedback, so the tap sound is skipped here rather than
+       played on top of a refusal. */
+    if(CHAN_DOWN[ch]){ say(chanWhy(ch), 'bad'); return; }
+    fx('tap', 8);
+    setChannel(ch);
+    return;
+  }
+  fx('tap', 8);
+  var to = el.getAttribute('data-tab') || el.getAttribute('data-go');
+  /* «انصراف» is a decision, not a stumble: it ends the challenge on this
+     device. The server's cooldown is untouched — and returning hands the
+     SAME ticket back, so nothing is actually lost by leaving. */
+  if((to === 'in' || to === 'up') && TAB === 'cd') resetForget();
+  tab(to);
+});
+
+function post(path, body, btn){
+  if(busy) return Promise.reject(new Error('busy'));
+  busy = true;
+  if(btn) btn.disabled = true;
+  return fetch('/api/gold/' + path, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    cache:'no-store', body: JSON.stringify(body)
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if(!j.ok) throw new Error(j.error || 'خطا');
+    return j;
+  }).finally(function(){
+    busy = false;
+    if(btn) btn.disabled = false;
+    /* Whether «ارسال دوبارهٔ کد» may be pressed is the DEADLINE's decision,
+       never this function's. Without this line a successful resend left the
+       button lit for the one second until the next tick, and a double-tap
+       went straight back to the server for an answer it already had. */
+    if(CD) paintTimers();
+  });
+}
+
+var _entering = false;
+function enter(j){
+  if(_entering) return;
+  _entering = true;
+  /* Signed in — by login, by signup, or by finishing a recovery. Whatever
+     challenge this device was holding is spent or irrelevant now. */
+  resetForget();
+  UP = null;
+  fx('ok', [12,40,14]);
+  say('یک لحظه…', 'good');
+  /* replace() so «back» cannot land on a login form for a live session.
+     `?app=1` because the root of the shop's own domain is the SITE now
+     and only that query asks for the ledger — somebody who just typed
+     their password is not being sent to a sales page. */
+  setTimeout(function(){ location.replace('/apps/gold/?app=1' + ticketTail()); }, 150);
+}
+
+/* «مشاهده و پاسخ در عیار» in a support email can land on this form when the
+   session has ended; the ticket it pointed at must survive the sign-in. */
+function ticketTail(){
+  var m = /[?&]ticket=(\d{1,9})(&|$)/.exec(location.search);
+  return m ? '&ticket=' + m[1] : '';
+}
+
+$('form-in').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var u = $('i_user').value.trim(), p = $('i_pass').value;
+  if(!u || !p) return say('شمارهٔ موبایل یا ایمیل و رمز را بنویس.', 'bad');
+  var k = identKind(u);
+  if(!k && u.toLowerCase() !== 'mohsenadmin'){
+    return say('شمارهٔ موبایل یا ایمیل معتبر نیست.', 'bad');
+  }
+  post('auth/login', {username:u, password:p}, $('btn-in'))
+    .then(enter).catch(function(e){ if(e.message!=='busy') say(e.message,'bad'); });
+});
+
+$('form-up').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var em = $('u_email').value.trim(), ph = $('u_phone').value.trim();
+  var p = $('u_pass').value, p2 = $('u_pass2').value;
+  if(!ph) return say('شمارهٔ موبایلت را بنویس.', 'bad');
+  if(!em) return say('ایمیلت را بنویس.', 'bad');
+  if(p.length < 8) return say('رمز باید حداقل ۸ نویسه باشد.', 'bad');
+  /* Caught here as well as on the server: a mistyped password the user cannot
+     see would otherwise lock them out of an account they just made. */
+  if(p !== p2) return say('دو رمز یکی نیستند.', 'bad');
+  UP = {email:em, phone:ph, password:p};
+  askSignupCode($('btn-up'), false);
+});
+
+/* ── «ساخت حساب» with a code ─────────────────────────────────────────────
+   Mohsen, 2026-09-19: «ثبت نام هم باید از این به بعد با تایید ایمیل باشه.
+   کد یک بار مصرف برای ایمیل طرف ارسال بشه.» The server checks the whole form
+   and mails a code (`auth/signup-code`); the SAME six boxes and clocks as
+   recovery take it, and `auth/signup` builds the account from the form still
+   held here. Nothing of it goes to localStorage — finishing needs the
+   password, and the password is never written down. A reload lands back on
+   the form; asking again inside the two minutes hands back the same ticket,
+   so the code already in the inbox still works. */
+var UP = null;
+
+function askSignupCode(btn, again){
+  if(!UP) return tab('up');
+  post('auth/signup-code', UP, btn).then(function(j){
+    var c = j.code || {};
+    adopt(c, UP.email, 'signup');
+    if(!again){
+      /* In full, on purpose: this is where «gmial.com» gets noticed. */
+      $('sentto').innerHTML = 'کد شش‌رقمی به <b dir="ltr">' + esc(c.dest || UP.email)
+        + '</b> فرستاده شد. اگر در صندوق اصلی نبود، پوشهٔ «هرزنامه» را هم ببین.';
+      otpClear();
+      tab('cd');
+    }
+    if(c.issued){
+      if(again){ otpClear(); BOXES[0].focus(); say('کد تازه فرستاده شد.', 'good'); }
+    }else{
+      say('کد قبلی هنوز معتبر است؛ تا پایان شمارش، کد تازه‌ای فرستاده '
+          + 'نمی‌شود.', '');
+    }
+    fx('ok', 10);
+  }).catch(function(e){ if(e.message !== 'busy') say(e.message, 'bad'); });
+}
+
+/* One pane, two jobs: recovery wants a new password under the code, signup
+   has one already. */
+function cdPaint(){
+  var signup = !!(CD && CD.mode === 'signup');
+  $('cd-pw').style.display = signup ? 'none' : '';
+  $('btn-cd').textContent = signup ? 'تأیید ایمیل و ساختن حساب' : 'ثبت رمز تازه';
+  var cancel = $('cd-cancel');
+  cancel.setAttribute('data-tab', signup ? 'up' : 'in');
+  cancel.textContent = signup ? 'ایمیل را اشتباه نوشتم' : 'انصراف';
+}
+
+/* ── the reset flow ───────────────────────────────────────────────────────
+   Two rules hold this together:
+
+   1. The CHANNEL and what was TYPED must agree before anything is sent. A
+      mobile number is not an email address, and «فرستادن کد» on that pair
+      used to walk cheerfully on to the six boxes and wait for a code that
+      could never arrive. Checked here for the sake of the sentence it can
+      show; checked again on the server because this half is only UX.
+   2. Nothing about time is counted DOWN. The server hands back absolute
+      deadlines and its own reading of «now», and every clock this page draws
+      is a subtraction between two absolute numbers. */
+
+function identKind(v){
+  v = String(v || '').trim();
+  if(!v) return '';
+  /* No username may hold «@» — the server's own rule — so one character
+     settles it before anything else is tried. */
+  if(v.indexOf('@') >= 0) return 'email';
+  var folded = toAscii(v);
+  if(/^\+?[\d\s\-().]+$/.test(folded)
+     && folded.replace(/\D/g, '').length >= 7) return 'phone';
+  return '';
+}
+
+var MISMATCH = {
+  'email|phone': 'برای دریافت کد از طریق ایمیل، ایمیل خود را وارد کنید.',
+  'phone|email': 'برای دریافت کد از طریق پیامک، شمارهٔ موبایل خود را وارد کنید.'
+};
+
+function fgSay(text){
+  var el = $('fg_err'), inp = $('g_ident');
+  el.textContent = text || '';
+  if(text){ inp.setAttribute('aria-invalid', 'true'); }
+  else{ inp.removeAttribute('aria-invalid'); }
+  return !text;
+}
+
+/* `loud` distinguishes «they pressed send» from «they are still typing»: an
+   empty box is only an error at the moment somebody asks us to send. */
+function fgCheck(loud){
+  var id = $('g_ident').value.trim();
+  if(!id) return loud
+    ? fgSay('شمارهٔ موبایل یا ایمیل خود را بنویس.') : fgSay('');
+  var k = identKind(id);
+  if(!k) return loud
+    ? fgSay('شمارهٔ موبایل یا ایمیل معتبر نیست.') : fgSay('');
+  return fgSay(MISMATCH[CHAN + '|' + k] || '');
+}
+
+$('g_ident').addEventListener('input', function(){ fgCheck(false); });
+
+$('form-fg').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if(!fgCheck(true)){ fx('bad', [30,40,30]); return; }
+  askCode($('btn-fg'), false);
+});
+
+/* One call site for «give me a code», used by the form and by «ارسال دوباره».
+   The server decides whether that mints a new one; `issued` says which
+   happened, and a refusal is not an error — it is the deadline arriving back
+   so this screen can resynchronise onto the wait already running. */
+function askCode(btn, again){
+  var id = $('g_ident').value.trim();
+  post('auth/forgot', {ident:id, channel:CHAN}, btn).then(function(j){
+    adopt(j, id);
+    if(!again){
+      /* The answer is deliberately the same whether or not the account
+         exists, so this sentence has to work in both cases without lying in
+         either. dest is always empty (it was an enumeration oracle). */
+      $('sentto').textContent = 'اگر حسابی با این مشخصات باشد، کد شش‌رقمی '
+        + 'برایش فرستاده می‌شود.';
+      otpClear();
+      tab('cd');
+    }
+    if(j.issued){
+      if(again){ otpClear(); BOXES[0].focus(); say('کد تازه فرستاده شد.', 'good'); }
+    }else{
+      say('کد قبلی هنوز معتبر است؛ تا پایان شمارش، کد تازه‌ای فرستاده '
+          + 'نمی‌شود.', '');
+    }
+    fx('ok', 10);
+  }).catch(function(e){
+    if(e.message === 'busy') return;
+    /* A channel/identifier refusal from the server belongs under the field,
+       exactly where the client-side one goes. */
+    if(!again && TAB === 'fg') fgSay(e.message);
+    say(e.message, 'bad');
+  });
+}
+
+/* ── the two clocks ───────────────────────────────────────────────────────
+   `resendAt` and `expiresAt` are the SERVER's absolute deadlines, in server
+   seconds. Reading «now» needs care, because neither clock this page has
+   survives everything: `performance.now()` is monotonic and cannot be moved
+   by changing the device clock, but it dies with the page; the wall clock
+   survives a reload but is whatever the phone says it is. So both anchors are
+   kept, the monotonic one is preferred while this page instance lives, and
+   the server is authoritative over both of them — every refusal carries the
+   real deadline back and this object is rebuilt from it. */
+function adopt(j, ident, mode){
+  CD = {
+    mode: mode === 'signup' ? 'signup' : 'reset',
+    ticket: j.ticket,
+    chan: j.channel || CHAN,
+    ident: ident,
+    resendAt: Number(j.resend_at) || 0,
+    expiresAt: Number(j.expires_at) || 0,
+    anchor: Number(j.server_now) || (Date.now() / 1000),
+    mono: (typeof performance !== 'undefined' && performance.now)
+      ? performance.now() : null
+  };
+  CD.skew = CD.anchor - Date.now() / 1000;
+  if(CD.mode === 'reset') resetSave();
+  startTick();
+}
+
+function nowServer(){
+  if(!CD) return Date.now() / 1000;
+  if(CD.mono !== null && CD.mono !== undefined && typeof performance !== 'undefined')
+    return CD.anchor + (performance.now() - CD.mono) / 1000;
+  return Date.now() / 1000 + (CD.skew || 0);
+}
+
+function clock(secs){
+  var m = Math.floor(secs / 60), s = Math.floor(secs % 60);
+  return fa((m < 10 ? '0' : '') + m) + ':' + fa((s < 10 ? '0' : '') + s);
+}
+
+/* The ONLY writer of the two clock lines. A tick calls it; so does every
+   lifecycle event that means «this page may have been asleep». It reads the
+   deadlines and never its own last answer, so seventy seconds in a pocket
+   costs exactly seventy seconds. */
+function paintTimers(){
+  var rs = $('t_resend'), lf = $('t_life'), btn = $('resend');
+  if(!CD){
+    rs.textContent = ''; lf.textContent = ''; lf.className = 'timer-sub';
+    btn.disabled = true;
+    return;
+  }
+  var t = nowServer();
+  var wait = Math.max(0, Math.ceil(CD.resendAt - t));
+  var life = Math.max(0, Math.ceil(CD.expiresAt - t));
+  if(wait > 0){
+    rs.innerHTML = 'زمان باقی‌مانده برای درخواست کد بعدی: '
+      + '<span class="num">' + clock(wait) + '</span>';
+    rs.className = 'timer';
+  }else{
+    rs.textContent = 'می‌توانی کد تازه بخواهی.';
+    rs.className = 'timer ready';
+  }
+  btn.disabled = wait > 0 || busy;
+  if(life > 0){
+    lf.innerHTML = 'اعتبار کد: <span class="num">' + clock(life) + '</span>';
+    lf.className = 'timer-sub';
+  }else{
+    lf.textContent = 'کد منقضی شد؛ کد تازه بگیر.';
+    lf.className = 'timer-sub dead';
+  }
+  if(wait <= 0 && life <= 0) stopTick();
+}
+
+function startTick(){
+  stopTick();
+  paintTimers();
+  /* A one-second tick is a REPAINT, never a decrement — see paintTimers. */
+  TICK = setInterval(paintTimers, 1000);
+}
+function stopTick(){ if(TICK){ clearInterval(TICK); TICK = null; } }
+
+/* Everything that can mean «the app was asleep and is back». `setInterval` is
+   throttled or stopped outright in a backgrounded tab and in a suspended PWA,
+   so these are what actually make the number right again — and because the
+   paint recomputes from the deadline, one call is all it takes. The tick is
+   restarted too, for the browsers that do not give a frozen page its timers
+   back; `startTick` paints on its way in. */
+function resync(){
+  if(CD && !TICK) startTick();
+  else paintTimers();
+}
+['visibilitychange', 'resume'].forEach(function(k){
+  document.addEventListener(k, resync);
+});
+['pageshow', 'focus', 'online'].forEach(function(k){
+  addEventListener(k, resync);
+});
+
+/* ── the challenge survives a reload ──────────────────────────────────────
+   A PWA that is closed and reopened mid-recovery used to come back to an
+   empty login form, and asking again looked like the cooldown had been reset
+   — it never was, the server was still counting. The ticket is not a secret
+   on its own (the six digits are, and they are not stored), so the screen can
+   simply be picked up where it was left. */
+function resetSave(){
+  try{
+    localStorage.setItem(RESET_KEY, JSON.stringify({
+      t: CD.ticket, c: CD.chan, i: CD.ident,
+      r: CD.resendAt, e: CD.expiresAt, s: CD.skew
+    }));
+  }catch(e){}
+}
+function resetForget(){
+  CD = null; stopTick(); paintTimers();
+  try{ localStorage.removeItem(RESET_KEY); }catch(e){}
+}
+function resetRestore(){
+  var raw = null;
+  try{ raw = localStorage.getItem(RESET_KEY); }catch(e){}
+  if(!raw) return false;
+  var d = null;
+  try{ d = JSON.parse(raw); }catch(e){}
+  if(!d || !d.t){ resetForget(); return false; }
+  var skew = Number(d.s) || 0;
+  /* Only the wall clock is left after a reload — the monotonic anchor died
+     with the previous page — so `mono` is null on purpose. */
+  CD = {mode: 'reset', ticket: d.t, chan: d.c === 'phone' ? 'phone' : 'email',
+        ident: d.i || '', resendAt: Number(d.r) || 0,
+        expiresAt: Number(d.e) || 0, anchor: 0, mono: null, skew: skew};
+  if(nowServer() >= CD.expiresAt){ resetForget(); return false; }
+  $('g_ident').value = CD.ident;
+  setChannel(CD.chan, true);
+  $('sentto').textContent = 'اگر حسابی با این مشخصات باشد، کد شش‌رقمی '
+    + 'برایش فرستاده می‌شود.';
+  tab('cd');
+  startTick();
+  return true;
+}
+
+/* `requestSubmit` only arrived in Safari 16, and this page is opened on the
+   shop's phone — which is whatever phone the shop has. `dispatchEvent` alone
+   is not a substitute (it does not run validation), but every field here is
+   checked by hand in the submit handler anyway, so the two paths do the same
+   work. */
+function submitForm(form){
+  if(!form) return;
+  if(typeof form.requestSubmit === 'function'){ form.requestSubmit(); return; }
+  form.dispatchEvent(new Event('submit', {bubbles:true, cancelable:true}));
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
+}
+
+function fa(n){
+  return String(n).replace(/[0-9]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+}
+
+$('resend').addEventListener('click', function(){
+  if(CD && CD.mode === 'signup'){
+    if(nowServer() < CD.resendAt){ paintTimers(); return; }
+    askSignupCode($('resend'), true);
+    return;
+  }
+  var id = $('g_ident').value.trim();
+  if(!id) return tab('fg');
+  /* Belt and braces only. The button is disabled while the wait is running,
+     and the SERVER refuses early anyway — an edited disabled attribute buys
+     the same answer back, not a second code. */
+  if(CD && nowServer() < CD.resendAt){ paintTimers(); return; }
+  askCode($('resend'), true);
+});
+
+/* ── the six boxes ────────────────────────────────────────────────────────
+   Persian digits are folded to ASCII on the way in: a code read out loud and
+   typed on a Persian keyboard is «۳۲۶۲۲۵», and every comparison downstream is
+   against «326225». */
+var BOXES = Array.prototype.slice.call($('otp').children);
+function otpValue(){ return BOXES.map(function(b){ return b.value; }).join(''); }
+function otpClear(){
+  BOXES.forEach(function(b){ b.value = ''; b.classList.remove('has'); });
+}
+function toAscii(s){
+  return String(s).replace(/[۰-۹٠-٩]/g, function(d){
+    var i = '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
+    return String(i >= 0 ? i : '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  });
+}
+/* ── one code, six boxes, ONE place that fills them ───────────────────────
+   Everything that can deliver a code — a paste, an iOS autofill, an Android
+   keyboard suggestion, a person typing — comes through here, so there is one
+   answer to «where do the digits go» instead of six boxes each guessing.
+
+   A code that is long enough to BE the code fills the row from the start, no
+   matter which box it was dropped into: someone pasting «۱۲۳۴۵۶» into the
+   fourth box means the code, not «the last three digits». Anything shorter is
+   a fragment and lands where it was put. */
+function otpDigits(text){
+  return toAscii(text).replace(/\D+/g, '');
+}
+function otpFill(text, from){
+  var v = otpDigits(text);
+  if(!v) return 0;
+  var start = (v.length >= BOXES.length) ? 0 : Math.max(0, from|0);
+  var n = Math.min(v.length, BOXES.length - start);
+  for(var k = 0; k < n; k++){
+    BOXES[start + k].value = v.charAt(k);
+    BOXES[start + k].classList.add('has');
+  }
+  var last = Math.min(BOXES.length - 1, start + n - 1);
+  /* Land on the first box after the fill that is still empty, so a partial
+     paste can be finished by typing; a complete one has none, and leaves the
+     cursor on the last digit. */
+  var next = last;
+  for(var j = last + 1; j < BOXES.length; j++){
+    if(!BOXES[j].value){ next = j; break; }
+  }
+  BOXES[next].focus();
+  fx('tap', 6);
+  otpMaybeSubmit();
+  return n;
+}
+function otpMaybeSubmit(){
+  if(otpValue().length === 6 && ((CD && CD.mode === 'signup') || $('c_pass').value))
+    submitForm($('form-cd'));
+}
+
+/* The paste is handled on the ROW, so it does not matter which of the six
+   boxes the clipboard was dropped on. `preventDefault` is what stops the
+   browser writing its own truncated version over the top of ours. */
+$('otp').addEventListener('paste', function(ev){
+  var box = ev.target;
+  var idx = BOXES.indexOf(box);
+  if(idx < 0) return;
+  var data = (ev.clipboardData || window.clipboardData);
+  var text = data ? data.getData('text') : '';
+  if(!otpDigits(text)) return;          /* nothing usable — let it through */
+  ev.preventDefault();
+  otpFill(text, idx);
+});
+
+BOXES.forEach(function(box, idx){
+  box.addEventListener('input', function(){
+    var v = otpDigits(this.value);
+    /* An autofill or a keyboard suggestion arrives whole, in ONE box, and
+       fires `input` rather than `paste`. Same door. */
+    if(v.length > 1){
+      this.value = '';
+      otpFill(v, idx);
+      return;
+    }
+    this.value = v;
+    this.classList.toggle('has', !!v);
+    if(v && idx < BOXES.length - 1) BOXES[idx + 1].focus();
+    if(v) fx('tap', 6);
+    otpMaybeSubmit();
+  });
+  box.addEventListener('keydown', function(ev){
+    /* Without `maxlength` the browser would happily put a second character
+       in a box that already holds one. Emptying it on the way in makes
+       typing over a filled box REPLACE — which is what a single-character
+       box has always felt like — without touching focus or the caret, the
+       way a `select()` on focus would. */
+    if(/^[0-9\u06f0-\u06f9\u0660-\u0669]$/.test(ev.key) && this.value
+       && !ev.ctrlKey && !ev.metaKey && !ev.altKey
+       && this.selectionStart === this.selectionEnd){
+      this.value = '';
+    }
+    if(ev.key === 'Backspace' && !this.value && idx > 0){
+      BOXES[idx - 1].focus();
+      BOXES[idx - 1].value = '';
+      BOXES[idx - 1].classList.remove('has');
+      ev.preventDefault();
+    }
+    /* LTR boxes inside an RTL page: «previous» is to the RIGHT on screen but
+       is index−1 in the code, and the arrow keys have to agree with the eye. */
+    if(ev.key === 'ArrowLeft' && idx < BOXES.length - 1) BOXES[idx + 1].focus();
+    if(ev.key === 'ArrowRight' && idx > 0) BOXES[idx - 1].focus();
+  });
+});
+
+$('form-cd').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var code = otpValue(), p = $('c_pass').value, p2 = $('c_pass2').value;
+  if(code.length !== 6) return say('کد شش‌رقمی را کامل بنویس.', 'bad');
+  if(CD && CD.mode === 'signup'){
+    if(!UP) return tab('up');
+    post('auth/signup', {email:UP.email, phone:UP.phone, password:UP.password,
+                         ticket:CD.ticket, code:code}, $('btn-cd'))
+      .then(enter)
+      .catch(function(e){ if(e.message!=='busy'){ say(e.message,'bad'); otpClear();
+        BOXES[0].focus(); } });
+    return;
+  }
+  if(p.length < 8) return say('رمز تازه باید حداقل ۸ نویسه باشد.', 'bad');
+  if(p !== p2) return say('دو رمز یکی نیستند.', 'bad');
+  if(!CD || !CD.ticket) return say('کد تازه بگیر.', 'bad');
+  post('auth/reset', {ticket:CD.ticket, code:code, password:p}, $('btn-cd'))
+    .then(enter)
+    .catch(function(e){ if(e.message!=='busy'){ say(e.message,'bad'); otpClear();
+      BOXES[0].focus(); } });
+});
+
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('.pw-toggle');
+  if(!btn) return;
+  var wrap = btn.closest('.pw-wrap');
+  if(!wrap) return;
+  var inp = wrap.querySelector('input');
+  if(!inp) return;
+  var isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  var s = btn.querySelector('.eye-show');
+  var h = btn.querySelector('.eye-hide');
+  // SVGElement.hidden is not the reflected HTMLElement property. Change the
+  // attribute that the stylesheet actually reads, including on Safari.
+  if(s) s.toggleAttribute('hidden', isPass);
+  if(h) h.toggleAttribute('hidden', !isPass);
+  btn.setAttribute('aria-pressed', isPass ? 'true' : 'false');
+  btn.setAttribute('aria-label', isPass ? 'پنهان کردن رمز' : 'نمایش رمز');
+});
+
+/* Already signed in? Don't make them look at a login form. */
+fetch('/api/gold/auth/me', {method:'POST', cache:'no-store',
+  headers:{'Content-Type':'application/json'}, body:'{}'})
+  .then(function(r){ return r.json(); })
+  .then(function(j){ if(j.ok && j.session && j.session.owner !== undefined)
+    location.replace('/apps/gold/?app=1' + ticketTail()); })
+  .catch(function(){});
+
+/* The thumb needs a real layout before it can be measured. `tab()` is called
+   twice on purpose: once now so the page is never briefly wrong, and once on
+   load when the boxes have real widths. */
+addEventListener('load', function(){
+  if(TAB === 'in') tab('in');
+  slide('chan', 'chanthumb', $('chan').querySelector('button.on'));
+});
+addEventListener('resize', function(){
+  var hit = $('seg').querySelector('button.on');
+  slide('seg', 'thumb', hit);
+  slide('chan', 'chanthumb', $('chan').querySelector('button.on'));
+});
+paintChannels();
+setChannel(CHAN, true);
+if(!resetRestore()) tab('in');
+
+/* ── «نصب عیار روی این دستگاه» ─────────────────────────────────────────────
+   Same rule as the sales page and the app: never shown unless the browser has
+   actually offered. Chromium hands over `beforeinstallprompt`; iOS never does,
+   so there the button only reveals the Safari recipe. */
+(function(){
+  var row = $('installRow'), cta = $('installCta'), tip = $('installTip');
+  if(!row || !cta) return;
+  var held = null;
+  var standalone = false;
+  try{ standalone = !!(navigator.standalone === true ||
+    matchMedia('(display-mode: standalone)').matches); }catch(e){}
+  if(standalone) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if(ios) row.hidden = false;
+  /* NOT prevented: holding the event back also tells Chromium to drop
+     its own install offer, and an app that silences the browser and then
+     fails to show its own button cannot be installed at all. The event
+     stays usable for our button either way. And the offer is revealed at
+     once — gating it on an ACTIVE worker made a registration that failed
+     for any reason (a 302 on the script, private mode, a dead network)
+     into a permanent «در حال آماده‌سازی نصب…». Chromium has not needed a
+     worker to install since 108. */
+  addEventListener('beforeinstallprompt', function(e){
+    held = e; row.hidden = false;
+  });
+  addEventListener('appinstalled', function(){ held = null; row.hidden = true; });
+  cta.addEventListener('click', function(){
+    if(held){ var e = held; held = null; row.hidden = true;
+      try{ e.prompt(); }catch(x){} return; }
+    if(tip) tip.hidden = false;
+  });
+  /* No offer on a browser that should have one usually means «already
+     installed». The check page says so in as many words. */
+  if(!ios && navigator.getInstalledRelatedApps){
+    navigator.getInstalledRelatedApps().then(function(apps){
+      if(apps && apps.length){
+        row.hidden = false;
+        if(tip){ tip.hidden = false;
+          tip.textContent = 'عیار روی این دستگاه نصب است. برای نصب دوباره اول از تنظیمات دستگاه کاملاً حذفش کن.'; }
+      }
+    }, function(){});
+  }
+})();
+</script>
+</body>
+</html>

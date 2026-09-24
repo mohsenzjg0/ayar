@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<!--
+  «عیار» — the front lawn.
+
+  Before this page, `ayardevelop.com` opened straight onto a password form. A
+  form is a door for people who already know what is behind it; everybody else
+  was being asked to sign in to something nobody had told them about. So the
+  root of the shop's own domain is now the ARGUMENT, and the door is a button
+  on it.
+
+  Three rules held this file together, and each of them is load-bearing:
+
+  • Everything it claims, the app really does today. Every capability tile
+    below is a line lifted from `PERKS` in `public/gold.html`, and the twelve
+    section chips are `TABS` with the app's own icon paths — so a page that
+    sells a feature the product does not have cannot be written by accident.
+
+  • Nothing runs when nothing is looking. Mohsen's «عیار never idles» rule
+    applies with more force to a marketing page than to the app: a landing
+    page that keeps eleven gradients breathing on a mid-range Android is a
+    page that reads as «heavy» before a word of it is read. Every infinite
+    animation on this page lives inside a `.stage` whose `.live` class is put
+    on by an IntersectionObserver and taken off the moment it scrolls away —
+    and `visibilitychange` pauses the lot. Off-screen costs nothing, and a
+    backgrounded tab costs nothing at all.
+
+  • It is ONE file with no fetch, no library and no build step, so the whole
+    page is the first response. Its only outside asset is the font the rest
+    of the system already serves and the mark the app already ships.
+
+  Self-links are written `/apps/gold/…` and rewritten to `/…` by `_rehome()`
+  in gold_shop.py when the request arrived on the shop's own domain. Do not
+  hard-code a root path here — it would be correct on one door and broken on
+  the other.
+-->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>عیار | سیستم حسابداری نوین طلا، جواهرات و ارز</title>
+<meta name="description" content="عیار، سیستم حسابداری نوین طلا، جواهرات و ارز؛ ثبت خرید و فروش، مشتری، بانک، موجودی، ذوب، سکه، ارز و بیلان لحظه‌ای روی گوشی و کامپیوتر.">
+<meta name="keywords" content="حسابداری طلا، حسابداری جواهرات، حسابداری ارز، نرم افزار طلافروشی، عیار">
+<meta property="og:title" content="عیار | حسابداری طلا، جواهرات و ارز">
+<meta property="og:description" content="پول، وزن، جنس و ارز را در دفترهای جدا نگه دار و همهٔ کسب‌وکارت را در یک بیلان لحظه‌ای ببین.">
+<meta property="og:image" content="https://ayardevelop.com/icon-512.png?v=ayar3">
+<meta property="og:url" content="https://ayardevelop.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:site_name" content="عیار">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ayardevelop.com/">
+<link rel="manifest" href="/apps/gold/gold.webmanifest">
+<script>
+/* Do not let Chromium's shortcut fallback masquerade as an installed app. */
+window.AYAR_WORKER_READY = ('serviceWorker' in navigator
+  ? navigator.serviceWorker.register('/apps/gold/service-worker.js?app=gold',
+      {scope:'/apps/gold/'}).then(function(){return navigator.serviceWorker.ready})
+      .then(function(){return true},function(){return false})
+  : Promise.resolve(false));
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عیار">
+<link rel="apple-touch-icon" href="/apps/gold/icon-180.png?v=ayar3">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" href="/apps/gold/icon-32.png?v=ayar3" sizes="32x32">
+<link rel="icon" type="image/png" href="/apps/gold/icon-64.png?v=ayar3" sizes="64x64">
+<link rel="preload" href="/apps/gold/mark.webp?v=ayar3" as="image" fetchpriority="high">
+<link rel="preload" href="/apps/gold/screen-home.webp?v=2" as="image" fetchpriority="high">
+<link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+<script>window.GOLD_SIGNED_IN = 0; window.GOLD_THEME_IN = 0;
+/* Filled in by the server from the app's OWN pro card — see
+   `pro_perks` in gold_shop.py. This page does not keep a second list
+   of the features: it kept one once, it fell five behind, and the
+   site advertised ۲۷ قابلیت while the app promised ۳۲. */
+window.GOLD_PERKS = null;
+/* Like the feature catalogue, this is replaced by the server from the same
+   dictionary the ledger validates against. The site can never advertise a
+   currency the app does not accept, or forget one the app has gained. */
+window.GOLD_CURRENCIES = null;</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"عیار","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, iOS, Windows, macOS","description":"سیستم حسابداری نوین طلا، جواهرات و ارز","url":"https://ayardevelop.com/","inLanguage":"fa"}
+</script>
+<script>
+/* Two questions, both answered before the first pixel.
+
+   HOW did you arrive? A window that is running as an installed app did not ask
+   to read a sales page — whoever tapped that icon wants their ledger. It is
+   sent to `?app=1`, which is the one spelling of the root that means «the
+   app»; the server then hands over the ledger, or the door if the session has
+   expired. Tiles installed before this existed still start at the bare root,
+   which is exactly the case this line is here for. `/landing` is exempt, so
+   the page can still be looked at from inside the app.
+
+   WHO are you? `GOLD_SIGNED_IN` is substituted by the server. Everything it
+   changes is done with a class rather than with script, so the reader never
+   sees «شروع کن» blink into «ورود به عیار» a frame later. */
+(function(){
+  try{
+    var app = (window.matchMedia
+      && (matchMedia('(display-mode: standalone)').matches
+       || matchMedia('(display-mode: minimal-ui)').matches))
+      || navigator.standalone === true;
+    if(app && location.pathname.indexOf('/apps/gold/landing') < 0){
+      location.replace('/apps/gold/?app=1');
+      return;
+    }
+  }catch(e){}
+  if(window.GOLD_SIGNED_IN)
+    document.documentElement.className += ' gold-in';
+})();
+
+/* The theme is already on <html> — the server put it there from Tehran's
+   clock, so the first paint is right and there is no flash either way. All
+   that is left is the TURN: `GOLD_THEME_IN` is how many seconds that answer
+   stays true, so a page somebody left open through dusk goes dark by itself
+   instead of sitting there lying until it is reloaded.
+
+   A relative timer, deliberately: comparing `Date.now()` against a boundary
+   would put the decision back on the device's clock, which is the one thing
+   this whole arrangement exists to avoid. */
+(function(){
+  var TWELVE = 12 * 3600;
+  var wait = Number(window.GOLD_THEME_IN) || 0;
+  if(!wait || wait > 24 * 3600) return;
+
+  function turn(){
+    var root = document.documentElement;
+    var day = !root.classList.contains('theme-day');
+    root.classList.toggle('theme-day', day);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute('content', day ? '#eef2fb' : '#05070d');
+    /* The photographs inside the phone are the app in the same theme. The
+       one that is ON SCREEN is fetched first and swapped only once it has
+       arrived — changing `src` empties an <img> immediately, and at dusk that
+       would be a black rectangle where the phone was. */
+    var shots = document.querySelectorAll('.shot');
+    function name(src){
+      return day ? src.replace('screen-', 'screen-day-')
+                 : src.replace('screen-day-', 'screen-');
+    }
+    function swapAll(){
+      for(var i = 0; i < shots.length; i++)
+        shots[i].setAttribute('src', name(shots[i].getAttribute('src')));
+    }
+    var live = document.querySelector('.shot.on') || shots[0];
+    if(live){
+      var pre = new Image();
+      pre.onload = pre.onerror = swapAll;
+      pre.src = name(live.getAttribute('src'));
+    } else swapAll();
+    setTimeout(turn, TWELVE * 1000);
+  }
+  setTimeout(turn, wait * 1000);
+})();
+</script>
+<style>
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/Vazirmatn.woff2') format('woff2');}
+
+/* ── Tokens ───────────────────────────────────────────────────────────────
+   The app's own vocabulary, unchanged: the navy the icon is painted on, two
+   soft lights above it, translucent panes with a rim of light along the top
+   edge, one blue accent for anything a finger presses and the gold ramp for
+   the brand itself. A visitor who signs up should not feel they changed
+   buildings between this page and the first screen of the app. */
+:root{
+  --bg:#05070d;
+  --bg-2:#070b16;
+  --surface:#0d1423;
+  --surface-2:#121b2d;
+  --ink:#f3f6ff;
+  --ink-soft:#ccd6ee;
+  --ink-muted:#aeb9d1;
+  --ink-faint:#7d8aa8;
+  --border:rgba(151,170,214,.18);
+  --hairline:rgba(151,170,214,.1);
+  --accent:#5e7cff;
+  --accent-2:#a78bfa;
+  --accent-soft:#a9b8ff;
+  --gold:#ffd86d;
+  --gold-2:#e79a25;
+  --gold-deep:#8b4708;
+  --gold-glow:rgba(255,178,42,.35);
+  --success:#32d583;
+  --danger:#ff5e68;
+  /* The surfaces and inks that are NOT the brand. Named because there is a
+     second theme now and every one of these has to change with it; a literal
+     `rgba(255,255,255,.03)` in the middle of a rule is a colour that cannot
+     be swapped. `--gold-t` is the brand as INK — on a light page the bright
+     ramp erases its own word, so text-gold and fill-gold part company here
+     and only here. */
+  --wash:rgba(255,255,255,.03);
+  --wash-2:rgba(255,255,255,.08);
+  --nav-bg:rgba(5,7,13,.72);
+  --chip-bg:#0c121f;
+  --gold-t:var(--gold);
+  --gold-fill:rgba(255,216,109,.12);
+  --gold-brd:rgba(255,216,109,.26);
+  --glass-base:rgba(12,18,31,.72);
+  --glass-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  --glass-brd:rgba(255,255,255,.1);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,.11);
+  --sh-md:0 6px 18px rgba(0,0,0,.42), 0 24px 52px -28px rgba(0,0,0,.8);
+  --sh-lg:0 30px 80px -30px rgba(0,0,0,.9);
+  --sh-key:0 13px 30px -12px rgba(105,119,255,.72);
+  --sh-gold:0 14px 34px -14px rgba(231,154,37,.65);
+  --r-sm:12px; --r-md:16px; --r-lg:22px; --r-xl:28px; --r-2xl:36px;
+  --spring:cubic-bezier(.32,1.42,.44,1);
+  --ease:cubic-bezier(.22,.9,.35,1);
+  --pad:clamp(16px,4vw,28px);
+  --wrap:1140px;
+}
+/* ═══ DAY ═════════════════════════════════════════════════════════════════
+   The same page in daylight. `theme-day` is put on <html> by the SERVER,
+   from TEHRAN's clock — the visitor's device may be set to anything at all,
+   and the shop's own day has been decided in Tehran since the بیلان bug of
+   2026-08 taught us that once already.
+
+   Two rules govern everything below.
+
+   • The gold ramp is INK on this page — the headline, the eyebrow, every
+     accent. A ramp that ends near white erases its own word on a light
+     ground, which is exactly what the pro card in the app did; so in daylight
+     the brand keeps its colour but loses its brightness: `--gold-t` is a deep
+     amber, and only the FILLS (the button, the selected screen chip) stay the
+     bright metal they are.
+
+   • The phone is a phone in both themes: a dark strip of screen surrounded by
+     a dark bezel. Its own subtree keeps the night tokens, or the status bar
+     would print near-black text on a black screen. The photographs inside it
+     ARE the app's own daylight theme, swapped with the page.               */
+html.theme-day{
+  --bg:#eef2fb;
+  --bg-2:#e6ecf9;
+  --surface:#f7faff;
+  --surface-2:#ffffff;
+  --ink:#14213a;
+  --ink-soft:#33415e;
+  --ink-muted:#4b5872;
+  --ink-faint:#54617a;
+  --border:rgba(69,92,138,.22);
+  --hairline:rgba(69,92,138,.13);
+  --accent:#3457e8;
+  --accent-2:#7c4fe0;
+  --accent-soft:#2f49c4;
+  --gold-t:#8a4f04;
+  --gold-glow:rgba(202,126,17,.3);
+  --success:#0a6f4b;
+  --danger:#b81f2e;
+  --wash:rgba(20,33,58,.04);
+  --wash-2:rgba(20,33,58,.08);
+  --nav-bg:rgba(238,242,251,.82);
+  --chip-bg:#ffffff;
+  --gold-fill:rgba(202,126,17,.12);
+  --gold-brd:rgba(138,79,4,.3);
+  --glass-base:rgba(255,255,255,.86);
+  --glass-image:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.4));
+  --glass-brd:rgba(51,75,123,.14);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,.95);
+  --sh-md:0 4px 14px rgba(40,60,101,.08), 0 18px 40px -26px rgba(40,60,101,.28);
+  --sh-lg:0 30px 70px -32px rgba(40,60,101,.45);
+  --sh-key:0 13px 30px -14px rgba(52,87,232,.45);
+  --sh-gold:0 12px 28px -14px rgba(202,126,17,.5);
+}
+/* The brand, written in daylight: the same metal, none of the white.
+   `background-image`, NOT the `background` shorthand — the shorthand resets
+   `background-clip` to border-box and the words come out as solid gold
+   RECTANGLES with the text erased inside them. Exactly the trap the pro card
+   in the app fell into, from the other direction. */
+html.theme-day .gold-ink{
+  /* Measured, not chosen: at 15px — the wordmark in the footer — every stop
+     of this ramp clears 4.5:1 against the page. A brighter gold reads better
+     as METAL and worse as a word, and this page's name is a word. */
+  background-image:linear-gradient(180deg,#94600f,#7a4a08 45%,#61390a 78%,#4d2c00);
+}
+html.theme-day ::selection{background:rgba(202,126,17,.24)}
+html.theme-day #prog{background:linear-gradient(90deg,#8a4c05,#d99a1e,#b06a09)}
+/* The two lights over the hero, and the ledger grid under it. Both are barely
+   there at night; at this brightness the same alphas read as smudges. */
+html.theme-day .hero::before{
+  background:
+    radial-gradient(46% 52% at 74% 16%, rgba(52,87,232,.13), transparent 68%),
+    radial-gradient(42% 46% at 20% 6%, rgba(124,79,224,.1), transparent 70%),
+    radial-gradient(38% 40% at 50% 88%, rgba(202,126,17,.12), transparent 72%);
+}
+html.theme-day .hero::after{
+  opacity:.75;
+  background-image:
+    linear-gradient(rgba(40,60,101,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(40,60,101,.07) 1px,transparent 1px);
+}
+html.theme-day .books::before{
+  background:radial-gradient(52% 44% at 50% 0%,rgba(52,87,232,.08),transparent 72%);
+}
+html.theme-day h1.hero-title .l2 em{
+  filter:drop-shadow(0 1px 12px rgba(202,126,17,.28));
+}
+/* A white sweep over dark ink is a highlight; over a light page it is a hole.
+   The shine goes the other way in daylight. */
+html.theme-day .hero.live h1.hero-title .l2::after{
+  background-image:linear-gradient(104deg,transparent 44%,rgba(255,214,120,.9) 50%,transparent 56%);
+}
+html.theme-day .crest i{
+  border-color:rgba(184,116,10,.75);border-top-color:transparent;
+  border-left-color:#b06a09;
+}
+html.theme-day .wires i{
+  background:linear-gradient(180deg,rgba(154,91,5,.55),rgba(154,91,5,.14));
+}
+html.theme-day .wires .rail{
+  background:linear-gradient(90deg,rgba(154,91,5,.14),rgba(154,91,5,.55) 50%,rgba(154,91,5,.14));
+}
+html.theme-day .wires em{background:#b06a09;box-shadow:0 0 10px rgba(176,106,9,.7)}
+html.theme-day .book .bi,
+html.theme-day .tr .ti{
+  background:linear-gradient(160deg,rgba(52,87,232,.1),rgba(52,87,232,.03));
+  border-color:rgba(51,75,123,.16);
+}
+html.theme-day .f .fi{
+  background:linear-gradient(155deg,rgba(202,126,17,.16),rgba(202,126,17,.05));
+}
+html.theme-day .glow::before{
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),
+    rgba(202,126,17,.1),transparent 62%);
+}
+@media (hover:hover){
+  /* White on a pale blue tile is the one hover that cannot survive the swap. */
+  html.theme-day .t:hover{background:rgba(52,87,232,.09);
+    border-color:rgba(52,87,232,.28);color:var(--accent-soft)}
+}
+html.theme-day .final-card{
+  background:
+    radial-gradient(72% 120% at 50% -10%,rgba(202,126,17,.14),transparent 66%),
+    linear-gradient(180deg,#ffffff,#f2f6ff);
+}
+html.theme-day .final-card::after{
+  background:linear-gradient(104deg,transparent 42%,rgba(202,126,17,.1) 50%,transparent 58%);
+}
+html.theme-day .delta{background:rgba(10,111,75,.08);border-color:rgba(10,111,75,.22)}
+html.theme-day .book.money .u{background:rgba(10,111,75,.1)}
+html.theme-day .book.goods .u{background:rgba(52,87,232,.1)}
+html.theme-day .hero-chips span::before{box-shadow:0 0 8px rgba(10,111,75,.6)}
+/* The phone's own strip follows the app on its screen, not the page around
+   it: a black status bar above a white app is a band no real phone has. The
+   island stays black in both — that one is a hole in the glass. */
+html.theme-day .screen{background:#eef4ff}
+html.theme-day .statusbar{color:#3a4763}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+/* Belt and braces on the two elements that own the viewport. `hidden` is the
+   fallback for a browser with no `clip`; where `clip` exists it wins, and it
+   is the one iOS actually honours. */
+html{overflow-x:hidden;overflow-x:clip}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Vazirmatn',-apple-system,system-ui,sans-serif;
+  font-size:16px;line-height:1.75;
+  overflow-x:hidden;overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3{margin:0;line-height:1.35;letter-spacing:-.015em;font-weight:800}
+p{margin:0}
+::selection{background:rgba(255,216,109,.28)}
+
+/* The gold ramp, in one place. Used as INK (background-clip) and as metal
+   (a real surface). The bright stop may be white here and only here: this
+   page has one theme, and it is the dark one — the trap that erased a word on
+   the app's cream theme cannot reach a page that has no cream theme. */
+.gold-ink{
+  background:linear-gradient(180deg,#fff5d0,var(--gold) 34%,var(--gold-2) 72%,var(--gold-deep));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* ── the scroll rail ─────────────────────────────────────────────────────── */
+#prog{
+  position:fixed;top:0;right:0;left:0;height:2px;z-index:80;
+  background:linear-gradient(90deg,var(--gold-deep),var(--gold),var(--gold-2));
+  transform:scaleX(0);transform-origin:100% 50%;
+  will-change:transform;pointer-events:none;
+}
+
+/* ── the bar ─────────────────────────────────────────────────────────────── */
+.nav{
+  position:fixed;top:0;right:0;left:0;z-index:70;
+  display:flex;align-items:center;gap:14px;
+  padding:12px var(--pad);
+  transition:background-color .3s var(--ease),backdrop-filter .3s var(--ease),
+             border-color .3s var(--ease),padding .3s var(--ease);
+  border-bottom:1px solid transparent;
+}
+.nav.stuck{
+  background-color:var(--nav-bg);
+  backdrop-filter:saturate(180%) blur(18px);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  border-bottom-color:var(--hairline);padding-top:9px;padding-bottom:9px;
+}
+.nav-brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px}
+.nav-brand img{width:34px;height:34px;object-fit:contain;
+  filter:drop-shadow(0 3px 10px var(--gold-glow))}
+.nav-links{display:flex;gap:4px;margin-inline-start:auto}
+.nav-links a{
+  padding:7px 13px;border-radius:11px;font-size:13.5px;color:var(--ink-muted);
+  transition:color .2s,background-color .2s;
+}
+.nav-links a:hover{color:var(--ink);background:var(--wash-2)}
+.nav-cta{margin-inline-start:auto}
+.nav-links + .nav-cta{margin-inline-start:10px}
+/* The links are what pushed the button to the far edge; hiding them has to
+   give that job back to the button itself or it lands in the middle of the
+   bar with nothing on either side of it. */
+@media (max-width:820px){
+  .nav-links{display:none}
+  .nav-links + .nav-cta{margin-inline-start:auto}
+}
+
+/* ── buttons ─────────────────────────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 22px;border-radius:15px;font-weight:800;font-size:15px;
+  position:relative;overflow:hidden;isolation:isolate;
+  transition:transform .22s var(--spring),box-shadow .22s var(--ease),
+             filter .22s var(--ease);
+}
+.btn:active{transform:scale(.965)}
+.btn-gold{
+  color:#2a1602;box-shadow:var(--sh-gold);
+  background:linear-gradient(158deg,#fff0c2,var(--gold) 32%,var(--gold-2) 74%,#c97a10);
+}
+.btn-gold:hover{filter:brightness(1.06);box-shadow:0 18px 44px -14px rgba(231,154,37,.8)}
+/* The sheen. A finite run on hover only — nothing sweeps by itself. */
+.btn-gold::after{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.55) 50%,transparent 66%);
+  transform:translateX(-120%);
+}
+.btn-gold:hover::after{animation:sheen .85s var(--ease) 1}
+@keyframes sheen{to{transform:translateX(120%)}}
+.btn-ghost{
+  color:var(--ink-soft);border:1px solid var(--border);
+  background:var(--wash);
+}
+.btn-ghost:hover{background:var(--wash-2);color:var(--ink)}
+.btn-sm{padding:9px 17px;font-size:13.5px;border-radius:12px}
+.btn-lg{padding:16px 30px;font-size:17px;border-radius:18px}
+
+/* ── layout ──────────────────────────────────────────────────────────────── */
+/* `overflow-x:clip` and not `hidden`: clip does NOT make a scroll container,
+   so `overflow-y` on the section stays `visible` and nothing here starts
+   scrolling on its own. It is here because of the reveal — `.rv-r` starts a
+   block 26px to the RIGHT of where it will land, and 26px to the right of a
+   full-width block is 26px outside the page. `overflow-x:hidden` on <body>
+   was supposed to swallow that, and on a desktop it does; on iOS Safari the
+   page pans anyway, which is exactly the «it scrolls sideways a bit» that
+   started this. Clipping it where it happens means there is nothing to
+   swallow in the first place. */
+.s{position:relative;padding:clamp(66px,9vw,124px) var(--pad);scroll-margin-top:70px;
+   overflow-x:clip}
+.wrap{max-width:var(--wrap);margin:0 auto;position:relative;z-index:1}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:800;letter-spacing:.06em;
+  color:var(--gold-t);background:var(--gold-fill);
+  border:1px solid var(--gold-brd);
+  padding:5px 13px;border-radius:999px;margin-bottom:16px;
+}
+.eyebrow::before{
+  content:'';width:5px;height:5px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 9px var(--gold);
+}
+.h2{font-size:clamp(27px,4.4vw,45px);letter-spacing:-.03em}
+.lede{
+  margin-top:14px;font-size:clamp(15px,1.65vw,18px);color:var(--ink-muted);
+  max-width:64ch;line-height:1.95;
+}
+.center{text-align:center}
+.center .lede{margin-inline:auto}
+.skip{
+  position:fixed;top:10px;right:12px;z-index:100;translate:0 -160%;
+  padding:10px 15px;border-radius:12px;background:var(--ink);color:var(--bg);
+  font-size:13px;font-weight:800;transition:translate .2s var(--ease);
+}
+.skip:focus{translate:0 0}
+
+/* ── reveal ──────────────────────────────────────────────────────────────── */
+.rv{
+  opacity:0;transform:translateY(22px);
+  transition:opacity .7s var(--ease),transform .7s var(--ease);
+  transition-delay:var(--d,0ms);
+}
+.rv.in{opacity:1;transform:none}
+.rv-r{transform:translateX(26px)}
+.rv-l{transform:translateX(-26px)}
+/* On a narrow screen a block IS the page, so «starts 26px to the side» means
+   «starts 26px outside the page» — and 26px of sideways scroll on a sales
+   page reads as something broken. The section clips it too (see `.s`), but
+   the honest fix is not to ask for it: below the width where the layout has
+   two columns, everything simply rises. */
+@media (max-width:900px){.rv-r,.rv-l{transform:translateY(22px)}}
+
+/* ── the panes ───────────────────────────────────────────────────────────── */
+.pane{
+  background-color:var(--glass-base);background-image:var(--glass-image);
+  border:1px solid var(--glass-brd);border-radius:var(--r-xl);
+  box-shadow:var(--sh-md),var(--glass-rim);
+  position:relative;overflow:hidden;
+}
+/* A gloss that follows the pointer. Two custom properties, no layout, and it
+   simply never appears on a device that has no hover. */
+@media (hover:hover){
+  .glow::before{
+    content:'';position:absolute;inset:0;pointer-events:none;opacity:0;
+    transition:opacity .3s var(--ease);
+    background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),
+      rgba(255,216,109,.13),transparent 62%);
+  }
+  .glow:hover::before{opacity:1}
+}
+
+/* ═══ HERO ═══════════════════════════════════════════════════════════════ */
+.hero{
+  padding-top:clamp(104px,13vw,164px);
+  padding-bottom:clamp(40px,6vw,80px);
+  overflow:hidden;
+}
+/* The two lights. They drift only while the hero is on screen (see `.live`),
+   and they are painted on a pseudo-element so they cost one layer, not two
+   elements the layout has to think about. */
+.hero::before{
+  content:'';position:absolute;inset:-24% -18% 32% -18%;pointer-events:none;
+  background:
+    radial-gradient(46% 52% at 74% 16%, rgba(94,124,255,.24), transparent 68%),
+    radial-gradient(42% 46% at 20% 6%, rgba(167,139,250,.2), transparent 70%),
+    radial-gradient(38% 40% at 50% 88%, rgba(231,154,37,.14), transparent 72%);
+  transform:translate3d(0,var(--par,0px),0);
+}
+.hero.live::before{animation:auroraDrift 26s ease-in-out infinite alternate}
+/* Translate only. A `scale()` here re-rasters the whole gradient every frame
+   for a movement nobody can name. */
+@keyframes auroraDrift{
+  from{transform:translate3d(-2.5%,var(--par,0px),0)}
+  to{transform:translate3d(2.5%,var(--par,0px),0)}
+}
+/* A thin grid, fading out downward: enough to say «this is a ledger» without
+   drawing a single line anybody has to look at. */
+.hero::after{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(151,170,214,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(151,170,214,.055) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(78% 62% at 50% 22%,#000,transparent 76%);
+  mask-image:radial-gradient(78% 62% at 50% 22%,#000,transparent 76%);
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,56px);
+  align-items:center;
+}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:38px}
+  .hero-copy{text-align:center}
+  .hero-copy .lede{margin-inline:auto}
+  .hero-actions,.hero-chips{justify-content:center}
+}
+h1.hero-title{
+  font-size:clamp(32px,5.4vw,58px);line-height:1.25;letter-spacing:-.04em;
+  font-weight:900;margin-top:8px;
+}
+h1.hero-title .l2{display:block;position:relative;width:max-content;max-width:100%}
+/* The two words the whole line is about get a light of their own. A glow
+   drawn on the GLYPHS, not behind the line: a radial gradient on the span is
+   a rectangle with soft edges, and on a near-black page it reads as a smudged
+   box rather than as warmth coming off the letters. */
+h1.hero-title .l2 em{
+  font-style:normal;
+  filter:drop-shadow(0 0 14px rgba(255,178,42,.42))
+         drop-shadow(0 3px 22px rgba(231,154,37,.28));
+}
+@media (max-width:900px){h1.hero-title .l2{margin-inline:auto}}
+@media (max-width:600px){
+  .hero{padding-top:88px;padding-bottom:42px}
+  .hero-grid{gap:24px}
+  .crest{width:60px;height:60px}
+  .crest img{width:54px;height:54px}
+  .crest::before{inset:-9px}
+  .crest i{inset:-1px}
+  h1.hero-title{font-size:30px;line-height:1.3;margin-top:4px}
+  .hero-copy .lede{font-size:14.5px;line-height:1.85;margin-top:11px}
+  .hero-actions{margin-top:20px;gap:9px}
+  .hero-actions .btn-lg{padding:13px 19px;font-size:15px;border-radius:15px}
+  .hero-chips{margin-top:16px;gap:6px}
+  .hero-chips span{padding:4px 9px;font-size:11.5px}
+}
+/* The shine crosses the wordline three times and then stops for good — the
+   same «three runs, then still» contract the app's own crest keeps.
+   `content` is the LINE, not an empty string: a gradient clipped to text with
+   no text in it paints nothing at all, which is exactly what this rule used
+   to do. Same glyphs, same box, so it lands on the words underneath. */
+.hero.live h1.hero-title .l2::after{
+  content:attr(data-text);position:absolute;inset:0;pointer-events:none;
+  white-space:pre;
+  /* `background-image`, never the `background` shorthand — and this is the
+     THIRD time this file has paid for that. The shorthand resets
+     `background-size` and `background-position` to their initial values, so
+     the 220%-wide sweep below silently became a 100% one parked at 0% 0%, and
+     the bright 44–56% band of it sat FROZEN over «جواهرات» once the three
+     runs were over. It also resets `background-clip`, which is what turned
+     the daylight version of that band into a solid rectangle standing on top
+     of the word instead of a highlight inside it. */
+  background-image:linear-gradient(104deg,transparent 43%,rgba(255,255,255,.5) 50%,transparent 57%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:titleShine 3.4s var(--ease) 3 1.1s;
+}
+@keyframes titleShine{
+  0%{background-position:-160% 0}
+  55%,100%{background-position:160% 0}
+}
+/* Where the sweep sits when it is NOT running — before the 1.1s delay, and
+   for the whole life of the page after its three runs. `titleShine` ends at
+   160%, so parking the static value there means the band leaves the word and
+   never comes back; the animation needs no fill-mode to say so. Both extremes
+   (-160% and 160%) put the bright stop entirely outside the box — that is
+   only true at 220% width, which is why these two belong together. */
+h1.hero-title .l2::after{background-size:220% 100%;background-position:160% 0}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.install-tip{margin:14px 0 0;font-size:14px;line-height:1.9;color:var(--dim,#9aa4b2)}
+.hero-chips{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;
+  font-size:12.5px;color:var(--ink-faint);
+}
+.hero-chips span{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--hairline);border-radius:999px;padding:5px 12px;
+  background:var(--wash);
+}
+.hero-chips span::before{
+  content:'';width:4px;height:4px;border-radius:50%;background:var(--success);
+  box-shadow:0 0 8px rgba(50,213,131,.8);
+}
+
+/* ── the crest ───────────────────────────────────────────────────────────── */
+.crest{
+  position:relative;width:74px;height:74px;display:grid;place-items:center;
+  isolation:isolate;
+}
+@media (max-width:900px){.crest{margin-inline:auto}}
+.crest-lg{width:104px;height:104px;margin:0 auto 18px}
+.crest-lg img{width:96px;height:96px}
+.crest-lg::before{inset:-18px}
+.crest::before{
+  content:'';position:absolute;inset:-14px;border-radius:50%;
+  background:radial-gradient(circle,var(--gold-glow),transparent 68%);
+}
+.crest img{position:relative;z-index:2;width:68px;height:68px;object-fit:contain}
+.crest i{
+  position:absolute;inset:-3px;border-radius:50%;
+  border:1.4px solid rgba(255,216,109,.8);border-top-color:transparent;
+  border-left-color:var(--gold-2);opacity:.75;
+  box-shadow:0 0 20px var(--gold-glow);
+}
+/* One slow endless turn, not two and a stop — see the same note in
+   gold-login.html. It is one composited rotation on a 96px ring: the
+   thing this page may not do while idle is repaint the full-viewport
+   glow behind a backdrop-filter, and this is not that. */
+.hero.live .crest i{animation:orbit 5.2s linear infinite .2s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+
+/* ── the phone ───────────────────────────────────────────────────────────── */
+/* Capped, and centred inside whatever column it is given. The two floating
+   chips are positioned against THIS box, so a stage that is allowed to grow
+   to a desktop column's full width leaves them stranded a hundred pixels
+   away from the glass they are supposed to be lifting off. */
+.stage-phone{
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  perspective:1200px;padding:18px 0;
+  /* `width:100%` is load-bearing next to the auto margins: a grid item with
+     `margin-inline:auto` stops stretching to its column and becomes
+     shrink-to-fit, which made this box exactly as wide as the phone — and the
+     two chips, positioned against it, ended up ON the glass rather than in the
+     margin beside it. */
+  width:100%;max-width:452px;margin-inline:auto;
+}
+.phone{
+  position:relative;width:min(320px,84vw);
+  border-radius:46px;padding:11px;
+  background:linear-gradient(160deg,#2a3550,#0d1220 42%,#161f33);
+  box-shadow:var(--sh-lg),0 0 0 1px rgba(255,255,255,.08),
+             inset 0 1px 0 rgba(255,255,255,.16);
+  transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) translateZ(0);
+  transition:transform .4s var(--ease);
+  transform-style:preserve-3d;
+}
+.stage-phone.live .phone{animation:phoneFloat 7s ease-in-out infinite}
+@keyframes phoneFloat{
+  0%,100%{translate:0 0}
+  50%{translate:0 -12px}
+}
+.phone::before{ /* the earpiece island, sitting IN the status strip */
+  content:'';position:absolute;top:18px;left:50%;translate:-50% 0;
+  width:66px;height:18px;border-radius:999px;background:#05070d;z-index:5;
+}
+.screen{
+  position:relative;border-radius:36px;overflow:hidden;background:#05070d;
+  aspect-ratio:300/620;display:flex;flex-direction:column;
+}
+/* The whole hero hangs off that one property: the photographs are absolutely
+   positioned, so a browser that does not know `aspect-ratio` gives this box
+   no height and the phone shows NOTHING. Same number, spelled the long way,
+   for anything older than Safari 15. */
+@supports not (aspect-ratio:1/1){
+  .screen{height:calc((min(320px,84vw) - 22px) * 620 / 300)}
+}
+/* The strip the phone owns, not the app: a clock, three glyphs, and the room
+   the island needs. 4.84% of 620px is the 30px the island was already drawn
+   into — a percentage rather than a number, so it stays right at every width
+   the frame is allowed to take. */
+.statusbar{
+  flex:none;height:4.84%;display:flex;align-items:center;
+  justify-content:space-between;padding:0 15px 1px;
+  color:var(--ink-soft);
+}
+.sb-t{font-size:9.5px;font-weight:800;letter-spacing:.02em}
+.sb-i{display:flex;align-items:center;gap:3.5px}
+.sb-i svg{height:8.5px;width:auto;fill:currentColor;display:block;opacity:.92}
+/* The photographs. One layer each, only one carrying `.on`; a crossfade of
+   two composited images costs the compositor a blend and the main thread
+   nothing at all. Opacity and a translate — never a `scale`. */
+.shots{position:relative;flex:1;min-height:0}
+.shot{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:top center;
+  opacity:0;transform:translateY(10px);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.shot.on{opacity:1;transform:none}
+
+/* ── the two chips ───────────────────────────────────────────────────────
+   They say what is ON the screen right now, so they change with it. By
+   default they are a ROW UNDER the phone: everywhere except a wide desktop
+   there is no margin beside the glass to float in, and a chip that has to
+   overlap the screen is hiding the very thing it is pointing at. */
+.floats{
+  order:3;display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  width:min(320px,84vw);margin-top:14px;
+}
+.float{
+  background-color:var(--chip-bg);background-image:var(--glass-image);
+  border:1px solid var(--glass-brd);border-radius:15px;padding:9px 12px;
+  box-shadow:var(--sh-md),var(--glass-rim);font-size:10.5px;line-height:1.5;
+  text-align:center;min-width:0;
+  /* A chip that changes its words while it is fully visible reads as a
+     glitch; it leaves and comes back instead. */
+  transition:opacity .28s var(--ease),transform .28s var(--ease);
+}
+.float.swap{opacity:0;transform:translateY(6px)}
+.float i{display:block;font-style:normal;color:var(--ink-faint);font-size:9px}
+.float b{font-size:13px;font-weight:900;letter-spacing:-.01em;
+  display:block;white-space:nowrap}
+.dots{order:4}
+/* Only a screen with real margin either side of a 320px phone lets them
+   float, and 1200px is where that margin stops being negative — below it the
+   first chip was landing outside the page and being clipped. */
+@media (min-width:1200px){
+  .floats{display:contents}
+  .float{position:absolute;z-index:4;width:auto;text-align:start;
+    white-space:nowrap}
+  .float b{font-size:13.5px}
+  /* Anchored by the edge that FACES the phone, so the gap is fixed and the
+     chip grows away from the glass. Anchored the other way, a wider chip
+     grows INTO it — which is how a 105px chip and an 83px one ended up with
+     different gaps from the same offset. The phone takes 320 of the stage's
+     452, so its edges are at 14.6%; 12% leaves about ten pixels of air. */
+  .float.f1{top:13%;right:88%}
+  .float.f2{bottom:18%;left:88%}
+  .stage-phone.live .float.f1{animation:bobA 8s ease-in-out infinite}
+  .stage-phone.live .float.f2{animation:bobB 9.5s ease-in-out infinite}
+}
+@keyframes bobA{0%,100%{translate:0 0}50%{translate:0 -14px}}
+@keyframes bobB{0%,100%{translate:0 0}50%{translate:0 12px}}
+/* Named, not dotted. Five screens with nothing but dots under them is five
+   identical promises; the name of the screen is the reason to look at it. */
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.dots button{
+  padding:6px 13px;border-radius:999px;font-size:11.5px;font-weight:800;
+  color:var(--ink-muted);border:1px solid var(--hairline);
+  background:var(--wash);
+  transition:color .3s var(--ease),background-color .3s var(--ease),
+             border-color .3s var(--ease),transform .3s var(--spring);
+}
+@media (hover:hover){.dots button:hover{color:var(--ink);background:var(--wash-2)}}
+.dots button.on{
+  color:#2a1602;border-color:transparent;
+  background:linear-gradient(158deg,#ffe79a,var(--gold) 40%,var(--gold-2));
+  box-shadow:0 8px 20px -10px rgba(231,154,37,.8);
+}
+
+/* ═══ THE THREE BOOKS ════════════════════════════════════════════════════ */
+.books{position:relative}
+.books::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(52% 44% at 50% 0%,rgba(94,124,255,.13),transparent 72%);
+}
+.split{position:relative;margin-top:clamp(34px,5vw,60px)}
+.doc{
+  width:max-content;max-width:100%;margin:0 auto;
+  display:flex;align-items:center;gap:12px;
+  padding:13px 20px;border-radius:var(--r-lg);
+  background-color:var(--chip-bg);background-image:var(--glass-image);
+  border:1px solid var(--gold-brd);
+  box-shadow:0 0 0 6px var(--gold-fill),var(--sh-md),var(--glass-rim);
+  position:relative;z-index:3;
+}
+.doc .k{font-size:12px;color:var(--ink-faint)}
+.doc b{font-size:16px;font-weight:800}
+.doc .g{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--gold),var(--gold-2));color:#2a1602;
+}
+.doc .g svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+/* The fan-out. A trunk, a rail and three drops — all plain boxes at grid
+   percentages, so the wiring lines up with the cards at every width instead
+   of being an SVG that has to be re-measured. */
+.wires{position:relative;height:64px;margin:0 2px}
+.wires i{
+  position:absolute;background:linear-gradient(180deg,rgba(255,216,109,.5),rgba(255,216,109,.16));
+}
+.wires .trunk{top:0;left:50%;translate:-50% 0;width:1.5px;height:26px}
+.wires .rail{
+  top:26px;left:16.66%;right:16.66%;height:1.5px;
+  background:linear-gradient(90deg,rgba(255,216,109,.16),rgba(255,216,109,.5) 50%,rgba(255,216,109,.16));
+}
+.wires .drop{top:26px;width:1.5px;height:38px}
+.wires .d1{right:16.66%} .wires .d2{left:50%;translate:-50% 0} .wires .d3{left:16.66%}
+/* One pulse per drop, travelling down. Transform only. */
+.wires em{
+  position:absolute;top:26px;width:5px;height:5px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 10px var(--gold);opacity:0;
+  margin-inline-start:-1.75px;
+}
+.wires .p1{right:16.66%} .wires .p2{left:50%} .wires .p3{left:16.66%}
+.books.live .wires em{animation:drip 2.4s var(--ease) infinite}
+.books.live .wires .p2{animation-delay:.22s}
+.books.live .wires .p3{animation-delay:.44s}
+@keyframes drip{
+  0%{opacity:0;translate:0 0}
+  18%{opacity:1}
+  78%{opacity:1;translate:0 36px}
+  100%{opacity:0;translate:0 40px}
+}
+@media (max-width:760px){.wires{height:34px}.wires .rail,.wires .drop,.wires em{display:none}
+  .wires .trunk{height:34px}}
+.book-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:760px){.book-grid{grid-template-columns:1fr;gap:12px}}
+.book{padding:22px 20px 24px;text-align:center}
+.book .bi{
+  width:46px;height:46px;margin:0 auto 12px;border-radius:15px;
+  display:grid;place-items:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+  border:1px solid var(--glass-brd);
+}
+.book .bi svg{width:23px;height:23px;fill:none;stroke-width:1.85;
+  stroke-linecap:round;stroke-linejoin:round}
+.book h3{font-size:18px}
+.book .u{
+  display:inline-block;margin:7px 0 9px;font-size:11px;font-weight:800;
+  padding:3px 11px;border-radius:999px;letter-spacing:.02em;
+}
+.book p{font-size:13.5px;color:var(--ink-muted);line-height:1.9}
+.book.money .bi svg{stroke:var(--success)}
+.book.money .u{background:rgba(50,213,131,.12);color:var(--success)}
+.book.weight .bi svg{stroke:var(--gold-t)}
+.book.weight .u{background:var(--gold-fill);color:var(--gold-t)}
+.book.goods .bi svg{stroke:var(--accent-soft)}
+.book.goods .u{background:rgba(94,124,255,.14);color:var(--accent-soft)}
+.aside{
+  margin-top:clamp(26px,4vw,42px);padding:20px 22px;border-radius:var(--r-lg);
+  border:1px solid var(--hairline);background:var(--wash);
+  font-size:14.5px;color:var(--ink-soft);line-height:2;
+  border-inline-start:3px solid var(--gold-t);
+}
+.aside b{color:var(--gold-t)}
+
+/* ═══ THREE MARKETS ══════════════════════════════════════════════════════ */
+.market-intro{padding-top:clamp(54px,7vw,88px)}
+.market-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  margin-top:clamp(30px,4vw,48px);
+}
+.market{
+  padding:clamp(22px,3vw,30px);min-height:310px;display:flex;
+  flex-direction:column;border-radius:var(--r-xl);
+}
+.market::after{
+  content:'';position:absolute;inset:auto -18% -44% -18%;height:70%;
+  pointer-events:none;border-radius:50%;opacity:.45;
+  background:radial-gradient(circle,var(--market-glow),transparent 68%);
+}
+.market.gold{--market-glow:rgba(231,154,37,.24)}
+.market.jewel{--market-glow:rgba(167,139,250,.22)}
+.market.fx{--market-glow:rgba(94,124,255,.24)}
+.market-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.market-icon{
+  width:48px;height:48px;border-radius:16px;display:grid;place-items:center;
+  color:var(--gold-t);background:var(--gold-fill);border:1px solid var(--gold-brd);
+}
+.market-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.market-no{font-size:11px;font-weight:900;color:var(--ink-faint);letter-spacing:.1em}
+.market h3{font-size:22px;margin-top:18px}
+.market > p{font-size:13.5px;line-height:1.95;color:var(--ink-muted);margin-top:9px}
+.market-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:20px}
+.market-tags span,.currency-grid span{
+  border:1px solid var(--hairline);background:var(--wash);border-radius:999px;
+  padding:5px 10px;font-size:11.5px;color:var(--ink-soft);
+}
+.currency-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:18px}
+.currency-grid span{direction:ltr;display:inline-flex;align-items:center;gap:5px}
+.currency-grid b{color:var(--accent-soft);font-size:10px;letter-spacing:.04em}
+.currency-grid em{font-style:normal;direction:rtl}
+@media (max-width:900px){.market-grid{grid-template-columns:1fr}.market{min-height:0}}
+
+/* ═══ WORKFLOW ═══════════════════════════════════════════════════════════ */
+.workflow{position:relative}
+.workflow::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(42% 48% at 50% 52%,rgba(94,124,255,.11),transparent 75%);
+}
+.flow-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:42px;
+  margin-top:clamp(34px,5vw,58px);position:relative;
+}
+.flow-grid::before{
+  content:'';position:absolute;top:29px;right:16%;left:16%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-brd) 12%,var(--gold) 50%,var(--gold-brd) 88%,transparent);
+}
+.flow-step{position:relative;text-align:center}
+.flow-step .step-no{
+  width:58px;height:58px;margin:0 auto 18px;border-radius:19px;position:relative;
+  z-index:1;display:grid;place-items:center;color:#2a1602;font-weight:900;
+  background:linear-gradient(158deg,#fff0c2,var(--gold) 38%,var(--gold-2));
+  box-shadow:var(--sh-gold),0 0 0 7px var(--bg);
+}
+.flow-step h3{font-size:18px}
+.flow-step p{margin-top:8px;color:var(--ink-muted);font-size:13.5px;line-height:1.95}
+.flow-foot{
+  max-width:780px;margin:clamp(28px,4vw,42px) auto 0;padding:16px 20px;
+  border:1px solid var(--hairline);border-radius:var(--r-lg);background:var(--wash);
+  text-align:center;color:var(--ink-soft);font-size:13px;line-height:1.9;
+}
+@media (max-width:700px){
+  .flow-grid{grid-template-columns:1fr;gap:25px}
+  .flow-grid::before{top:22px;bottom:22px;right:29px;left:auto;width:1px;height:auto;
+    background:linear-gradient(180deg,transparent,var(--gold) 50%,transparent)}
+  .flow-step{text-align:start;padding-right:78px;min-height:62px}
+  .flow-step .step-no{position:absolute;right:0;top:0;margin:0;width:58px;height:58px}
+  .flow-step h3{padding-top:3px}
+}
+
+/* ═══ BALANCE ════════════════════════════════════════════════════════════ */
+.bal-grid{
+  display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(24px,4vw,52px);
+  align-items:center;
+}
+@media (max-width:900px){.bal-grid{grid-template-columns:1fr;gap:32px}}
+.meter{padding:clamp(22px,3vw,32px)}
+.meter .cap2{font-size:12.5px;color:var(--ink-faint);text-align:center}
+.meter .num{
+  text-align:center;font-size:clamp(42px,7.2vw,68px);font-weight:900;
+  letter-spacing:-.045em;line-height:1.16;margin-top:4px;
+  font-variant-numeric:tabular-nums;
+}
+.meter .unit{
+  text-align:center;font-size:13px;font-weight:700;color:var(--ink-muted);
+  margin-top:-2px;
+}
+.barcap{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-top:24px;font-size:11.5px;color:var(--ink-faint);
+}
+.barcap b{font-weight:700}
+.bar{
+  display:flex;height:15px;border-radius:999px;overflow:hidden;margin:9px 0 16px;
+  background:var(--wash-2);box-shadow:inset 0 1px 3px rgba(0,0,0,.28);
+}
+.bar span{transform:scaleX(0);transform-origin:100% 50%;
+  transition:transform .9s var(--ease) var(--d,0ms)}
+.in .bar span{transform:scaleX(1)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+@media (max-width:520px){.legend{grid-template-columns:1fr}}
+.legend div{
+  display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-muted);
+  padding:5px 0;border-bottom:1px solid var(--hairline);
+}
+.legend i{width:9px;height:9px;border-radius:3px;flex:none}
+.legend b{margin-inline-start:auto;color:var(--ink-soft);font-weight:700;
+  font-variant-numeric:tabular-nums}
+/* The three lines that show the number is a SUM, not an opinion. */
+.sum{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.sum div{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-size:13px;color:var(--ink-muted);padding:4px 0;
+}
+.sum b{font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.sum b.dn{color:var(--danger)}
+.sum .net{
+  margin-top:6px;padding-top:9px;border-top:1px solid var(--hairline);
+  color:var(--ink);font-weight:800;
+}
+.sum .net b{color:var(--gold-t);font-size:17px}
+.delta{
+  display:flex;align-items:center;gap:12px;margin-top:20px;padding:14px 16px;
+  border-radius:var(--r-md);background:rgba(50,213,131,.08);
+  border:1px solid rgba(50,213,131,.2);
+}
+/* The figure is one word. Left to flex-shrink it broke between the number and
+   its unit, and «+۱۲۸٫۹۹۶ / گرم» over two lines reads as two numbers. */
+.delta b{color:var(--success);font-size:19px;font-weight:900;letter-spacing:-.02em;
+  flex:none;white-space:nowrap}
+@media (max-width:560px){.delta{flex-direction:column;align-items:flex-start;gap:6px}}
+.delta span{font-size:12.5px;color:var(--ink-muted);line-height:1.7}
+
+/* ═══ FEATURES ═══════════════════════════════════════════════════════════ */
+.feat-grid{
+  display:grid;gap:12px;margin-top:clamp(30px,4vw,48px);
+  grid-template-columns:repeat(auto-fill,minmax(232px,1fr));
+}
+.f{
+  padding:18px 17px 19px;border-radius:var(--r-lg);
+  display:flex;flex-direction:column;gap:9px;
+  transition:transform .3s var(--ease),border-color .3s var(--ease);
+}
+.f .fx{display:flex;flex-direction:column;gap:5px;min-width:0}
+/* Twenty-seven stacked cards is four thousand pixels of scrolling on a phone.
+   The same card lying down is half of it, and reads faster besides — the icon
+   stops being a decoration on its own line and becomes the bullet. */
+@media (max-width:560px){
+  .feat-grid{gap:9px}
+  .f{flex-direction:row;align-items:flex-start;gap:12px;padding:14px 15px}
+  .f .fi{flex:none;width:34px;height:34px;border-radius:11px}
+  .f .fi svg{width:17px;height:17px}
+  .f b{font-size:14.5px}
+  .f span{font-size:12.5px;line-height:1.75}
+}
+@media (hover:hover){.f:hover{transform:translateY(-4px);border-color:var(--gold-brd)}}
+.f .fi{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(155deg,rgba(255,216,109,.17),rgba(255,216,109,.04));
+  border:1px solid var(--gold-brd);color:var(--gold-t);
+}
+.f .fi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.85;
+  stroke-linecap:round;stroke-linejoin:round}
+.f b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.f span{font-size:13px;color:var(--ink-muted);line-height:1.85}
+
+/* ═══ THE TWELVE SECTIONS ════════════════════════════════════════════════ */
+.tabs-wrap{
+  margin-top:clamp(28px,4vw,44px);padding:clamp(18px,3vw,28px);
+  border-radius:var(--r-2xl);
+}
+/* Twelve tiles, and every breakpoint gets a count twelve divides by — an
+   `auto-fill` here left four of them alone on a second row with a hole beside
+   them, which reads as a layout that broke rather than as a grid. */
+.tab-grid{display:grid;gap:9px;grid-template-columns:repeat(6,1fr)}
+@media (max-width:900px){.tab-grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:560px){.tab-grid{grid-template-columns:repeat(3,1fr);gap:7px}
+  .t{padding:13px 5px;font-size:11.5px}}
+.t{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:16px 8px;border-radius:var(--r-md);
+  background:var(--wash);border:1px solid var(--hairline);
+  font-size:12.5px;font-weight:700;color:var(--ink-soft);text-align:center;
+  transition:transform .28s var(--spring),background-color .28s var(--ease),
+             color .28s var(--ease),border-color .28s var(--ease);
+}
+.t svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;
+  stroke-linecap:round;stroke-linejoin:round;color:var(--accent-soft);
+  transition:color .28s var(--ease)}
+@media (hover:hover){
+  .t:hover{transform:translateY(-3px);background:rgba(94,124,255,.1);
+    border-color:rgba(94,124,255,.3);color:#fff}
+  .t:hover svg{color:var(--gold-t)}
+}
+.count-strip{
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  margin-top:clamp(24px,3vw,36px);
+}
+.count-strip div{
+  padding:12px 20px;border-radius:var(--r-md);text-align:center;
+  border:1px solid var(--hairline);background:var(--wash);min-width:112px;
+}
+.count-strip b{display:block;font-size:24px;font-weight:900;letter-spacing:-.03em}
+.count-strip span{font-size:11.5px;color:var(--ink-faint)}
+
+/* ═══ DEEP ═══════════════════════════════════════════════════════════════ */
+.deep-grid{
+  display:grid;gap:13px;margin-top:clamp(30px,4vw,48px);
+  grid-template-columns:repeat(auto-fill,minmax(288px,1fr));
+}
+.d{padding:22px 21px 24px;border-radius:var(--r-lg)}
+.d .n{
+  font-size:11px;font-weight:900;color:var(--gold-t);letter-spacing:.08em;
+  opacity:.7;
+}
+.d h3{font-size:17.5px;margin-top:6px}
+.d p{margin-top:9px;font-size:13.5px;color:var(--ink-muted);line-height:1.95}
+
+/* ═══ TRUST ══════════════════════════════════════════════════════════════ */
+.trust-grid{
+  display:grid;gap:13px;margin-top:clamp(30px,4vw,48px);
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+}
+.tr{padding:24px 21px;border-radius:var(--r-lg);text-align:center}
+.tr .ti{
+  width:50px;height:50px;margin:0 auto 13px;border-radius:16px;
+  display:grid;place-items:center;
+  background:linear-gradient(158deg,rgba(94,124,255,.2),rgba(167,139,250,.08));
+  border:1px solid rgba(94,124,255,.24);
+}
+.tr .ti svg{width:24px;height:24px;fill:none;stroke:var(--accent-soft);
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tr h3{font-size:16.5px}
+.tr p{margin-top:8px;font-size:13.5px;color:var(--ink-muted);line-height:1.9}
+
+/* ═══ FAQ ════════════════════════════════════════════════════════════════ */
+.faq{max-width:820px;margin:clamp(28px,4vw,44px) auto 0}
+.q{
+  border:1px solid var(--hairline);border-radius:var(--r-lg);
+  background:var(--wash);margin-bottom:10px;overflow:hidden;
+  transition:border-color .3s var(--ease),background-color .3s var(--ease);
+}
+.q.open{border-color:var(--gold-brd);background:var(--gold-fill)}
+.q > button{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:start;
+  padding:17px 20px;font-size:15px;font-weight:800;line-height:1.7;
+}
+.q .pm{
+  margin-inline-start:auto;flex:none;width:26px;height:26px;border-radius:9px;
+  display:grid;place-items:center;background:var(--wash-2);
+  border:1px solid var(--hairline);color:var(--gold-t);
+  transition:transform .35s var(--spring),background-color .3s var(--ease);
+}
+.q .pm svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;
+  stroke-linecap:round}
+.q.open .pm{transform:rotate(135deg);background:var(--gold-fill)}
+.q .a{
+  display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows .4s var(--ease);
+}
+.q.open .a{grid-template-rows:1fr}
+.q .a > div{overflow:hidden}
+.q .a p{
+  padding:0 20px 19px;font-size:14px;color:var(--ink-muted);line-height:2;
+}
+
+/* ═══ FINAL CTA ══════════════════════════════════════════════════════════ */
+.final{position:relative;overflow:hidden}
+.final-card{
+  position:relative;overflow:hidden;text-align:center;
+  padding:clamp(40px,6vw,72px) clamp(22px,4vw,56px);
+  border-radius:var(--r-2xl);
+  border:1px solid var(--gold-brd);
+  background:
+    radial-gradient(72% 120% at 50% -10%,rgba(255,178,42,.2),transparent 66%),
+    linear-gradient(180deg,rgba(18,27,45,.94),rgba(9,13,24,.94));
+  box-shadow:var(--sh-lg),var(--glass-rim);
+}
+.final-card::after{ /* a slow gold sweep, only while the card is on screen */
+  content:'';position:absolute;inset:-40% -10%;pointer-events:none;
+  background:linear-gradient(104deg,transparent 42%,rgba(255,216,109,.09) 50%,transparent 58%);
+  transform:translateX(-60%);
+}
+.final.live .final-card::after{animation:slowSweep 7s linear infinite}
+@keyframes slowSweep{to{transform:translateX(60%)}}
+.final-card h2{font-size:clamp(28px,4.6vw,48px);letter-spacing:-.035em}
+.final-card p{margin:14px auto 0;max-width:52ch;color:var(--ink-muted);font-size:15.5px}
+.final-card .btn{margin-top:28px}
+.final-note{margin-top:16px;font-size:12.5px;color:var(--ink-faint)}
+
+/* ═══ FOOTER ═════════════════════════════════════════════════════════════ */
+footer{
+  border-top:1px solid var(--hairline);padding:30px var(--pad) 38px;
+  padding-bottom:calc(38px + env(safe-area-inset-bottom,0px));
+}
+.foot{
+  max-width:var(--wrap);margin:0 auto;display:flex;flex-wrap:wrap;gap:14px;
+  align-items:center;justify-content:space-between;
+  font-size:12.5px;color:var(--ink-faint);
+}
+.foot .fb{display:flex;align-items:center;gap:9px;color:var(--ink-soft);font-weight:800;font-size:15px}
+.foot .fb img{width:26px;height:26px;object-fit:contain}
+.foot-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}
+.foot-links a{padding:6px 9px;border-radius:9px;transition:color .2s,background-color .2s}
+.foot-links a:hover{color:var(--ink);background:var(--wash-2)}
+@media (max-width:700px){.foot{justify-content:center;text-align:center}.foot .fb{width:100%;justify-content:center}}
+
+/* ── who is reading ──────────────────────────────────────────────────────
+   `gold-in` is put on <html> before first paint when the server said this
+   browser already holds a session. Everything it changes is a label or a
+   line, and every label is in the markup twice — so the correct one is on
+   the screen in the first frame rather than swapped in by script. */
+.ifin{display:none}
+html.gold-in .ifin{display:inline}
+html.gold-in .ifout{display:none}
+html.gold-in .final-note{display:none}
+
+/* ── the idle contract ───────────────────────────────────────────────────
+   Nothing on this page animates unless the thing that animates is on the
+   screen. `.stage` marks a section that has motion in it; the observer puts
+   `.live` on it while it is visible, and everything below keys off that. The
+   page-level switch is the same idea for a tab nobody is looking at. */
+.stage:not(.live) *,.stage:not(.live) *::before,.stage:not(.live) *::after,
+html.page-hidden *,html.page-hidden *::before,html.page-hidden *::after{
+  animation-play-state:paused!important;
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    /* The DELAY has to go too, and it is the half everybody forgets. The
+       title's shine waits 1.1s before its first pass and the crest's orbit
+       waits .2s; with the duration crushed to nothing but the delay intact,
+       both are still «running» — sitting in their delay phase — a second
+       after a reader who asked for no motion opened the page. */
+    animation-delay:0s!important;
+    transition-duration:.01ms!important;transition-delay:0s!important;
+  }
+  .rv{opacity:1!important;transform:none!important}
+  .bar span{transform:scaleX(1)!important}
+}
+</style>
+</head>
+<body>
+
+<div id="prog" aria-hidden="true"></div>
+<a class="skip" href="#main-content">پرش به محتوای اصلی</a>
+
+<header class="nav" id="nav">
+  <a class="nav-brand" href="#main-content" aria-label="عیار">
+    <img src="/apps/gold/mark.webp?v=ayar3" width="34" height="34" alt="">
+    <span class="gold-ink">عیار</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#markets">برای چه کاری</a>
+    <a href="#why">چرا عیار</a>
+    <a href="#balance">بیلان</a>
+    <a href="#workflow">روش کار</a>
+    <a href="#features">قابلیت‌ها</a>
+    <a href="#faq">پرسش‌ها</a>
+  </nav>
+  <a class="btn btn-gold btn-sm nav-cta" href="/apps/gold/login"
+   data-in-href="/apps/gold/?app=1">ورود به عیار</a>
+</header>
+
+<main id="main-content">
+
+<!-- ═══ HERO ══════════════════════════════════════════════════════════════ -->
+<section class="s hero stage" id="hero">
+  <div class="wrap hero-grid">
+
+    <div class="hero-copy">
+      <div class="crest rv" aria-hidden="true">
+        <i></i><img src="/apps/gold/mark.webp?v=ayar3" width="68" height="68" alt="">
+      </div>
+      <div class="eyebrow rv" style="--d:60ms;margin-top:18px"><span
+        class="ifout">رایگان امتحان کنید</span><span
+        class="ifin">دفتر شما آماده است</span></div>
+      <h1 class="hero-title rv" style="--d:110ms">
+        سیستم حسابداری نوین
+        <span class="l2" data-text="طلا، جواهرات و ارز"><em
+          class="gold-ink">طلا</em>، <em class="gold-ink">جواهرات</em> و <em
+          class="gold-ink">ارز</em></span>
+      </h1>
+      <p class="lede rv" style="--d:180ms">
+        خرید و فروش، وزن، اجرت، موجودی و ارز را در دفترهای دقیق و به‌هم‌پیوسته
+        نگه دار؛ عیار همهٔ دارایی و بدهی کسب‌وکارت را لحظه‌ای پیش چشمت می‌گذارد.
+      </p>
+      <div class="hero-actions rv" style="--d:250ms">
+        <a class="btn btn-gold btn-lg" href="/apps/gold/login"
+           data-in-href="/apps/gold/?app=1">
+          <span class="ifout">شروع کن</span><span class="ifin">ورود به عیار</span>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+               stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 5l-7 7 7 7"/><path d="M20 12H7"/>
+          </svg>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#why">ببین چه می‌کند</a>
+        <!-- The sales page is where somebody who does not have the app yet
+             actually stands, and until now it was the one page with no way to
+             install it. Hidden until the browser proves it can: a dead
+             «نصب» on a desktop that cannot is worse than no button. -->
+        <button class="btn btn-ghost btn-lg" id="installCta" type="button" hidden>
+          نصب اپ عیار
+        </button>
+      </div>
+      <p class="install-tip" id="installTip" hidden>
+        در Safari: دکمهٔ اشتراک‌گذاری را بزن، «افزودن به صفحهٔ اصلی» و بعد «افزودن».
+      </p>
+      <div class="hero-chips rv" style="--d:320ms">
+        <span>۱۰ ارز پرکاربرد</span><span>گوشی و کامپیوتر</span>
+        <span>بکاپ روزانه</span><span>کاملا خصوصی</span>
+      </div>
+    </div>
+
+    <!-- the glass -->
+    <div class="stage-phone stage rv rv-l" id="phoneStage" style="--d:200ms">
+      <!-- Two facts about whatever screen is showing. Filled from the
+           photograph's own `data-c1` / `data-c2`, so a chip can never end up
+           describing a screen that is not on the glass. -->
+      <div class="floats">
+        <div class="float f1"><i></i><b class="gold-ink"></b></div>
+        <div class="float f2"><i></i><b></b></div>
+      </div>
+
+      <div class="phone" id="phone">
+        <div class="screen">
+
+          <!-- A phone's own strip, drawn here rather than photographed: the
+               screenshots below are of the app, and an app does not own the
+               clock. The island sits in it, so nothing covers the shop's
+               name at the top of the real screen. -->
+          <div class="statusbar" aria-hidden="true">
+            <span class="sb-i">
+              <svg viewBox="0 0 24 24"><path d="M2 17h3v4H2zM7.5 13h3v8h-3zM13 9h3v12h-3zM18.5 4h3v17h-3z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M12 19.5 8.6 16a5 5 0 0 1 6.8 0Z"/><path d="M4.4 11.8a11 11 0 0 1 15.2 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M7.6 15a6.6 6.6 0 0 1 8.8 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+              <svg viewBox="0 0 26 24"><rect x="1.5" y="8" width="18" height="9" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.4" y="9.9" width="14" height="5.2" rx="1.4"/><path d="M21.5 11.4v3.2a2.6 2.6 0 0 0 0-3.2Z"/></svg>
+            </span>
+            <span class="sb-t">۹:۴۱</span>
+          </div>
+
+          <!-- The five screens, as they really are. Photographed by
+               scripts/shot-gold-phone-screens.py from a throwaway shop the
+               test-only scripts/_gold_demo_fixture.py fills; every number a
+               reader can make out on them is a number «عیار» itself produced. -->
+          <div class="shots" id="shots">
+            <img class="shot on" data-label="خانه" data-scr="0"
+                 src="/apps/gold/screen-home.webp?v=2"
+                 data-c1="تراز مالی امروز|۲۲۳٫۵ میلیون" data-c2="نرخ گرم ۷۵۰|۷٬۴۵۰٬۰۰۰" width="600" height="1182"
+                 alt="صفحهٔ خانهٔ عیار: تراز مالی مغازه و نرخ امروز" fetchpriority="high" decoding="async">
+            <img class="shot" data-label="مشتری‌ها" data-scr="1"
+                 src="/apps/gold/screen-cust.webp?v=2"
+                 data-c1="طلب از مشتری‌ها|۳۳۸٫۸ میلیون" data-c2="حساب باز|۵ مشتری" width="600" height="1182"
+                 alt="صفحهٔ مشتری‌های عیار: طلب و بدهی هر حساب" fetchpriority="low" decoding="async">
+            <img class="shot" data-label="بانک" data-scr="2"
+                 src="/apps/gold/screen-bank.webp?v=2"
+                 data-c1="نقد و بانک|۸۶۵٫۲ میلیون" data-c2="حساب‌ها|صندوق و ۲ بانک" width="600" height="1182"
+                 alt="صفحهٔ بانک عیار: صندوق و حساب‌های مغازه" fetchpriority="low" decoding="async">
+            <img class="shot" data-label="عیار AI" data-scr="3"
+                 src="/apps/gold/screen-ai.webp?v=2"
+                 data-c1="نبض هوشمند دفتر|۳ کار مهم امروز" data-c2="دستیار زرگری هوشمند|خواندن فاکتور و تحلیل" width="600" height="1182"
+                 alt="صفحهٔ عیار AI: دستیار هوشمند و تحلیل کارها" fetchpriority="low" decoding="async">
+            <img class="shot" data-label="بیلان" data-scr="4"
+                 src="/apps/gold/screen-bal.webp?v=2"
+                 data-c1="کل دارایی، به وزن طلا|۹۲۱٫۴ گرم" data-c2="نسبت به ماه پیش|‎+۱۲۸٫۹۹۶ گرم" width="600" height="1182"
+                 alt="صفحهٔ بیلان عیار: کل دارایی به وزن طلا" fetchpriority="low" decoding="async">
+          </div>
+
+        </div>
+      </div>
+
+      <div class="dots" id="dots" role="tablist" aria-label="صفحه‌های عیار"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ THREE MARKETS ════════════════════════════════════════════════════ -->
+<section class="s market-intro" id="markets">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow rv">ساخته‌شده برای صنف شما</div>
+      <h2 class="h2 rv" style="--d:60ms">برای هر چیزی که ارزش دارد، حساب خودش.</h2>
+      <p class="lede rv" style="--d:120ms">
+        عیار یک حسابداری عمومی با چند واژهٔ زرگری نیست. منطق هر بازار را جدا
+        می‌فهمد و در پایان، همه را در یک دفتر و یک بیلان کنار هم می‌نشاند.
+      </p>
+    </div>
+    <div class="market-grid">
+      <article class="pane glow market gold rv">
+        <div class="market-head">
+          <span class="market-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="m8 9 1.5-5h5L16 9M9 14h6"/></svg></span>
+          <span class="market-no">طلا</span>
+        </div>
+        <h3>وزن و عیار، بدون گرد کردن حقیقت</h3>
+        <p>طلای ساخته، آبشده و شرطی با وزن و عیار واقعی خود ثبت می‌شوند و هر
+           تبدیل تا گرم ۷۵۰ قابل پیگیری می‌ماند.</p>
+        <div class="market-tags"><span>آبشده</span><span>ذوب</span><span>عیار واقعی</span><span>گرم ۷۵۰</span></div>
+      </article>
+      <article class="pane glow market jewel rv" style="--d:80ms">
+        <div class="market-head">
+          <span class="market-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 9 4-5h10l4 5-9 11L3 9Z"/><path d="M3 9h18M8 4l4 5 4-5M12 9v11"/></svg></span>
+          <span class="market-no">جواهرات</span>
+        </div>
+        <h3>از اجرت خرید تا سود و مالیات فروش</h3>
+        <p>اجرت درصدی، گرمی یا مقطوع، تخفیف و مالیات فقط روی بخش درست فاکتور
+           می‌نشینند؛ رسید هم با نام و نشان فروشگاه شما چاپ می‌شود.</p>
+        <div class="market-tags"><span>اجرت</span><span>سود</span><span>مالیات</span><span>رسید و اتیکت</span></div>
+      </article>
+      <article class="pane glow market fx rv" style="--d:160ms">
+        <div class="market-head">
+          <span class="market-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/><circle cx="6" cy="16" r="2"/><circle cx="18" cy="8" r="2"/></svg></span>
+          <span class="market-no"><b data-currency-count>۱۰</b> ارز</span>
+        </div>
+        <h3>هر ارز، مانده و نرخ خودش را دارد</h3>
+        <p>خرید، فروش، طلب و بدهی ارزی با نرخ همان سند می‌ماند و ارزش روز آن
+           در بیلان کنار طلا، سکه، بانک و صندوق دیده می‌شود.</p>
+        <div class="currency-grid" id="currencyGrid" aria-label="ارزهای پشتیبانی‌شده"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ THE THREE BOOKS ═══════════════════════════════════════════════════ -->
+<section class="s books stage" id="why">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow rv">چرا عیار</div>
+      <h2 class="h2 rv" style="--d:60ms">حساب طلا، حساب پول نیست.</h2>
+      <p class="lede rv" style="--d:120ms">
+        یک مشتری می‌تواند هم‌زمان چهل میلیون پول، دوازده گرم طلا و سه ربع سکه
+        به تو بدهکار باشد. پولش را که داد، دربارهٔ آن دوازده گرم هیچ اتفاقی
+        نیفتاده. برای همین در عیار، یک سند سه‌جا می‌نشیند.
+      </p>
+    </div>
+
+    <div class="split">
+      <div class="doc rv" style="--d:140ms">
+        <span class="g" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+        </span>
+        <span><span class="k">هر بار که چیزی رد و بدل می‌شود</span><br><b>یک سند</b></span>
+      </div>
+
+      <div class="wires" aria-hidden="true">
+        <i class="trunk"></i><i class="rail"></i>
+        <i class="drop d1"></i><i class="drop d2"></i><i class="drop d3"></i>
+        <em class="p1"></em><em class="p2"></em><em class="p3"></em>
+      </div>
+
+      <div class="book-grid">
+        <div class="pane glow book money rv" style="--d:60ms">
+          <div class="bi"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="8" cy="14.5" r="1.6"/></svg></div>
+          <h3>دفتر پول</h3>
+          <div class="u">تومان</div>
+          <p>صندوق، کارت و بانک، طلب و بدهی هر مشتری، با نرخی که سر همان
+             سند قفل شده و فردا عوض نمی‌شود.</p>
+        </div>
+        <div class="pane glow book weight rv" style="--d:130ms">
+          <div class="bi"><svg viewBox="0 0 24 24"><path d="M12 3v3M7 6h10M5 18a4 4 0 0 0 8 0L9 8 5 18ZM19 6l-4 10a4 4 0 0 0 8 0L19 6Z"/></svg></div>
+          <h3>دفتر وزن</h3>
+          <div class="u">گرم ۷۵۰</div>
+          <p>هر عیاری که هست، به گرم هفتصدوپنجاه برمی‌گردد. نقره جدا، به گرم
+             خالص خودش، تا وزن‌ها با هم قاطی نشوند.</p>
+        </div>
+        <div class="pane glow book goods rv" style="--d:200ms">
+          <div class="bi"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"/><path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg></div>
+          <h3>دفتر جنس</h3>
+          <div class="u">سکه، ارز، جنس</div>
+          <p>تا وقتی تحویل نشده، شمرده می‌شود نه وزن. سه تا ربع سکه، سه تا ربع
+             سکه است، نه «فلان‌قدر گرم».</p>
+        </div>
+      </div>
+
+      <div class="pane aside rv" style="--d:120ms">
+        و چون هر سه دفتر با هم نگه داشته می‌شوند، عیار می‌تواند چیزی را نشان
+        بدهد که هیچ نرم‌افزار حسابداری عمومی نمی‌تواند:
+        <b>اگر امشب نرخ ۵٪ بالا برود، مغازهٔ تو چقدر سود یا ضرر کرده است.</b>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WORKFLOW ═════════════════════════════════════════════════════════ -->
+<section class="s workflow" id="workflow">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow rv">از معامله تا تصمیم</div>
+      <h2 class="h2 rv" style="--d:60ms">یک بار ثبت کن؛ همه‌جا درست ببین.</h2>
+      <p class="lede rv" style="--d:120ms">
+        عیار دوباره‌کاری را از دفتر حذف می‌کند. هر اتفاق یک سند است و هر سند،
+        همان لحظه تمام حساب‌های مربوط را با هم به‌روز می‌کند.
+      </p>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-step rv">
+        <div class="step-no">۱</div>
+        <h3>معامله را همان‌طور که رخ داده ثبت کن</h3>
+        <p>خرید، فروش، معاملهٔ پولی، دریافت یا پرداخت جنس و حواله؛ روشن و بدون حدس.</p>
+      </div>
+      <div class="flow-step rv" style="--d:90ms">
+        <div class="step-no">۲</div>
+        <h3>دفترها خودشان با هم هماهنگ می‌شوند</h3>
+        <p>ماندهٔ مشتری، بانک، صندوق، موجودی و تاریخچه از همان یک سند تغییر می‌کنند.</p>
+      </div>
+      <div class="flow-step rv" style="--d:180ms">
+        <div class="step-no">۳</div>
+        <h3>با عددهای زنده تصمیم بگیر</h3>
+        <p>بیلان، سود و زیان، مطالبات، سررسیدها و رسید آماده‌اند؛ روی هر دستگاه.</p>
+      </div>
+    </div>
+    <div class="flow-foot rv" style="--d:220ms">
+      نتیجه ساده است: کمتر دوباره می‌نویسی، کمتر مغایرت می‌گیری و زودتر می‌فهمی
+      سرمایه‌ات دقیقا کجاست.
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BALANCE ═══════════════════════════════════════════════════════════ -->
+<section class="s stage" id="balance">
+  <div class="wrap bal-grid">
+    <div>
+      <div class="eyebrow rv rv-r">بیلان</div>
+      <h2 class="h2 rv rv-r" style="--d:60ms">همهٔ مغازه،<br>در یک عدد.</h2>
+      <p class="lede rv rv-r" style="--d:120ms">
+        مغازه را با پول اندازه گرفتن، اندازه‌گیری با خط‌کشی است که خودش هر روز
+        کوتاه و بلند می‌شود. عیار صندوق، بانک، موجودی، سکه، ارز، نقره، طلب و
+        بدهی را با نرخ امروز بر گرم تقسیم می‌کند و یک عدد می‌دهد:
+        مغازه‌ات، به وزن طلا.
+      </p>
+      <div class="delta rv rv-r" style="--d:180ms">
+        <b>‎+۱۲۸٫۹۹۶ گرم</b>
+        <span>نسبت به بیلان ماه پیش؛ سودی که به تومان دیده نمی‌شود،
+              چون تومان هم همان‌قدر آب رفته.</span>
+      </div>
+    </div>
+
+    <div class="pane glow meter rv rv-l" style="--d:120ms">
+      <div class="cap2">کل دارایی، به وزن طلا</div>
+      <div class="num gold-ink" data-count="921.4" data-dec="1">۰</div>
+      <div class="unit">گرم ۷۵۰</div>
+      <div class="barcap"><span>از چه چیزهایی ساخته شده</span><b>گرم ۷۵۰</b></div>
+      <div class="bar" aria-hidden="true">
+        <span style="width:56.2%;--d:0ms;background:linear-gradient(180deg,#ffe79a,#e79a25)"></span>
+        <span style="width:17.0%;--d:90ms;background:linear-gradient(180deg,#ffd86d,#c97a10)"></span>
+        <span style="width:7.9%;--d:180ms;background:linear-gradient(180deg,#7ee2b0,#32d583)"></span>
+        <span style="width:7.8%;--d:270ms;background:linear-gradient(180deg,#a9b8ff,#5e7cff)"></span>
+        <span style="width:6.3%;--d:360ms;background:linear-gradient(180deg,#c9b6ff,#a78bfa)"></span>
+        <span style="width:4.5%;--d:450ms;background:linear-gradient(180deg,#8fa2c8,#5d6f96)"></span>
+        <span style="width:.3%;--d:540ms;background:#dfe7f5"></span>
+      </div>
+      <div class="legend">
+        <div><i style="background:#e79a25"></i>طلای موجودی<b>۶۰۶٫۲۴۳</b></div>
+        <div><i style="background:#c97a10"></i>طلای داخل سکه<b>۱۸۲٫۹۸۴</b></div>
+        <div><i style="background:#32d583"></i>طلب از مشتری‌ها<b>۸۴٫۷۹۲</b></div>
+        <div><i style="background:#5e7cff"></i>ارز<b>۸۳٫۸۷۲</b></div>
+        <div><i style="background:#a78bfa"></i>کارت و بانک<b>۶۷٫۹۲۳</b></div>
+        <div><i style="background:#5d6f96"></i>صندوق نقد<b>۴۸٫۲۱۲</b></div>
+        <div><i style="background:#dfe7f5"></i>نقره<b>۴٫۰۱۰</b></div>
+      </div>
+      <div class="sum">
+        <div><span>جمع دارایی</span><b>۱٬۰۷۸٫۰۳۶</b></div>
+        <div><span>منهای بدهی‌ها</span><b class="dn">‎−۱۵۶٫۶۳۶</b></div>
+        <div class="net"><span>خالص، به وزن طلا</span><b>۹۲۱٫۴۰۰</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ══════════════════════════════════════════════════════════ -->
+<section class="s" id="features">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow rv">قابلیت‌ها</div>
+      <h2 class="h2 rv" style="--d:60ms">هرچه یک مغازه لازم دارد، یک‌جا.</h2>
+      <p class="lede rv" style="--d:120ms">
+        نه یک دفتر ساده که فقط عدد نگه دارد، و نه یک نرم‌افزار اداری که
+        نصفش به کار تو نمی‌آید. این‌ها همان کارهایی است که هر روز در مغازه
+        انجام می‌شود.
+      </p>
+    </div>
+    <div class="feat-grid" id="featGrid"></div>
+  </div>
+</section>
+
+<!-- ═══ TWELVE SECTIONS ═══════════════════════════════════════════════════ -->
+<section class="s" id="sections">
+  <div class="wrap center">
+    <div class="eyebrow rv">بخش‌ها</div>
+    <h2 class="h2 rv" style="--d:60ms">دوازده بخش، یک دفتر.</h2>
+    <p class="lede rv" style="--d:120ms">
+      هر بخش سر جای خودش است و هر سند در همهٔ بخش‌های مربوطش دیده می‌شود؛
+      نه اینکه یک عدد را دو بار جایی بنویسی.
+    </p>
+
+    <div class="pane tabs-wrap rv" style="--d:160ms">
+      <div class="tab-grid" id="tabGrid"></div>
+    </div>
+
+    <div class="count-strip">
+      <div class="rv"><b class="gold-ink" data-sections data-count="12">۰</b><span>بخش کامل</span></div>
+      <div class="rv" style="--d:70ms"><b class="gold-ink" data-perks data-count="0">۰</b><span>قابلیت</span></div>
+      <div class="rv" style="--d:140ms"><b class="gold-ink">بی‌شمار</b><span>ثبت سند</span></div>
+      <div class="rv" style="--d:210ms"><b class="gold-ink">۳</b><span>دفتر هم‌زمان</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DEEP ══════════════════════════════════════════════════════════════ -->
+<section class="s" id="deep">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow rv">جزئیات</div>
+      <h2 class="h2 rv" style="--d:60ms">چیزهایی که فقط طلافروش می‌بیند.</h2>
+      <p class="lede rv" style="--d:120ms">
+        این‌ها همان جاهایی است که یک نرم‌افزار عمومی، بی‌سروصدا اشتباه
+        حساب می‌کند.
+      </p>
+    </div>
+    <div class="deep-grid">
+      <div class="pane glow d rv">
+        <div class="n">۰۱</div>
+        <h3>مالیات، فقط روی اجرت و سود</h3>
+        <p>ارزش خود طلا مالیات ندارد. نرم‌افزاری که مالیات را روی کل فاکتور
+           می‌بندد، هر بار به اندازهٔ مالیات ارزش طلا از جیب یکی برمی‌دارد.</p>
+      </div>
+      <div class="pane glow d rv" style="--d:70ms">
+        <div class="n">۰۲</div>
+        <h3>نرخ، روی سند قفل می‌شود</h3>
+        <p>فاکتور هفتهٔ پیش با نرخ همان روز می‌ماند. اگر دفتر هر بار از «نرخ
+           امروز» حساب کند، کاغذی که دست مشتری است دیگر با دفترت یکی نیست.</p>
+      </div>
+      <div class="pane glow d rv" style="--d:140ms">
+        <div class="n">۰۳</div>
+        <h3>حباب سکه، جدا از طلای سکه</h3>
+        <p>بخشی از قیمت سکه اصلا طلا نیست. این‌ها دو شرط‌بندی متفاوت‌اند و
+           در بیلان دو خط جدا دارند؛ سکه‌ای هم که نگفته‌ای کدام است،
+           خط خودش را می‌گیرد.</p>
+      </div>
+      <div class="pane glow d rv" style="--d:210ms">
+        <div class="n">۰۴</div>
+        <h3>عیار واقعی و عیار برداشت</h3>
+        <p>آنچه جنس هست و آنچه با آن حساب می‌کنی، دو عدد است. عیار هر دو را
+           نگه می‌دارد، و در ذوب همان تفاوت است که سود یا ضرر می‌سازد.</p>
+      </div>
+      <div class="pane glow d rv" style="--d:280ms">
+        <div class="n">۰۵</div>
+        <h3>ذوب، با کارمزدی به فلز</h3>
+        <p>هرچه ریختی توی بوته، با عیار خودش می‌نشیند سر قفسه. کارمزد ذوب
+           هم اگر به طلا داده شده، به طلا کم می‌شود نه به تومان.</p>
+      </div>
+      <div class="pane glow d rv" style="--d:350ms">
+        <div class="n">۰۶</div>
+        <h3>حواله، دو سر با هم</h3>
+        <p>از مشتری به بانک، از بانک به خرج، از مشتری به مشتری. هر حواله دو
+           سر دارد و هیچ سرش بی‌صاحب نمی‌ماند.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TRUST ═════════════════════════════════════════════════════════════ -->
+<section class="s" id="trust">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow rv">آسودگی</div>
+      <h2 class="h2 rv" style="--d:60ms">دفترت، فقط مال خودت.</h2>
+    </div>
+    <div class="trust-grid">
+      <div class="pane glow tr rv">
+        <div class="ti"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.2-7.5 9.5-4.4-1.3-7.5-4.9-7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg></div>
+        <h3>هیچ‌کس دیگری نمی‌بیندش</h3>
+        <p>هر اکانت، دفتر کاملا جداگانهٔ خود را دارد.</p>
+      </div>
+      <div class="pane glow tr rv" style="--d:70ms">
+        <div class="ti"><svg viewBox="0 0 24 24"><path d="M20 16.5A4.5 4.5 0 0 0 17.5 8h-1A6.5 6.5 0 1 0 5 14"/><path d="M12 12v9M8.5 17.5 12 21l3.5-3.5"/></svg></div>
+        <h3>هر روز، نسخهٔ پشتیبان</h3>
+        <p>بدون دخالت کاربر، بکاپ امنیتی و رمزنگاری‌شده در عیار ذخیره
+           می‌شود و همیشه قابل بازیابی است.</p>
+      </div>
+      <div class="pane glow tr rv" style="--d:140ms">
+        <div class="ti"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="11" rx="2"/><path d="M2 18h14"/><rect x="17" y="9" width="5" height="11" rx="1.6"/></svg></div>
+        <h3>گوشی، تبلت، کامپیوتر</h3>
+        <p>همان دفتر، همه‌جا و همیشه به‌روز. دارای وب اپ آسان و روان و امن.</p>
+      </div>
+      <div class="pane glow tr rv" style="--d:210ms">
+        <div class="ti"><svg viewBox="0 0 24 24"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
+        <h3>ورود داده‌ها از برنامه‌های دیگر</h3>
+        <p>فایل بکاپ برنامهٔ قبلی خوانده می‌شود و لازم نیست از صفر شروع کنی.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══════════════════════════════════════════════════════════════ -->
+<section class="s" id="faq">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow rv">پرسش‌ها</div>
+      <h2 class="h2 rv" style="--d:60ms">پرسش‌های متداول</h2>
+    </div>
+    <div class="faq" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ═══ FINAL ═════════════════════════════════════════════════════════════ -->
+<section class="s final stage" id="start">
+  <div class="wrap">
+    <div class="final-card rv">
+      <div class="crest crest-lg" aria-hidden="true">
+        <img src="/apps/gold/mark.webp?v=ayar3" width="96" height="96" alt="">
+      </div>
+      <h2 class="gold-ink"><span class="ifout">دفترت را باز کن.</span><span
+         class="ifin">به دفترت برگرد.</span></h2>
+      <p><span class="ifout">ساختن حساب یک دقیقه طول می‌کشد. می‌توانید به شکل
+         رایگان عیار را امتحان کنید.</span><span class="ifin">همان دفتر، همان‌جا
+         که گذاشتی؛ یک ضربه تا اولین سند امروز.</span></p>
+      <a class="btn btn-gold btn-lg" href="/apps/gold/login"
+         data-in-href="/apps/gold/?app=1">
+        <span class="ifout">ساختن حساب</span><span class="ifin">ورود به عیار</span>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 5l-7 7 7 7"/><path d="M20 12H7"/>
+        </svg>
+      </a>
+      <div class="final-note">
+        حساب داری؟ <a href="/apps/gold/login" style="color:var(--gold-t);font-weight:800">وارد شو</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot">
+    <div class="fb">
+      <img src="/apps/gold/mark.webp?v=ayar3" width="26" height="26" alt="">
+      <span class="gold-ink">عیار</span>
+      <span style="color:var(--ink-faint);font-weight:400;font-size:12.5px">حسابداری طلا، جواهرات و ارز</span>
+    </div>
+    <nav class="foot-links" aria-label="پیوندهای پایین صفحه">
+      <a href="#markets">کاربردها</a><a href="#features">قابلیت‌ها</a>
+      <a href="#faq">پرسش‌ها</a><a href="#main-content">بازگشت به بالا</a>
+    </nav>
+    <div>ayardevelop.com</div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════════════════
+   One script, four jobs: build the two lists the page would otherwise repeat
+   by hand, reveal things as they arrive, run the counters once, and hold the
+   idle contract. There is no framework here and nothing to load — everything
+   below runs on markup that is already on the screen.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+var REDUCED = window.matchMedia
+  && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Persian digits, one place. `toLocaleString` gets the digits and the
+   thousands mark right; only the decimal mark has to be said out loud,
+   because a counter interpolates and a half-way value must not suddenly
+   render with a latin dot. */
+function fa(n, dec){
+  var s = Number(n).toLocaleString('fa-IR',
+    {minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0});
+  return s;
+}
+
+/* ── the capability tiles ─────────────────────────────────────────────────
+   Lifted from `PERKS` in public/gold.html. Keeping them as data here rather
+   than as markup is what makes the count at the bottom of the sections strip
+   a COUNT rather than a number somebody typed and forgot. */
+var I = {
+  home:'<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 10.2V20h13v-9.8M9.5 20v-5.5h5V20"/>',
+  people:'<path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-4A4.5 4.5 0 0 0 3 18.5V20"/><circle cx="9.5" cy="7" r="4"/><path d="M17 10a3.5 3.5 0 0 1 3.5 3.5V15M16.5 3.7a3.5 3.5 0 0 1 0 6.6"/>',
+  bank:'<path d="m3 9 9-5 9 5M4 20h16M6 9v8M10 9v8M14 9v8M18 9v8"/>',
+  flow:'<path d="M7 4v15M3.5 7.5 7 4l3.5 3.5M17 20V5M13.5 16.5 17 20l3.5-3.5"/>',
+  invest:'<circle cx="12" cy="8" r="4"/><path d="M5 21v-1.5A5.5 5.5 0 0 1 10.5 14h3A5.5 5.5 0 0 1 19 19.5V21"/><path d="M18 4v5M15.5 6.5h5"/>',
+  stock:'<path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"/><path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/>',
+  melt:'<path d="M13 2.8c.5 3-1.7 4.1-2.8 5.9-1 1.6-.7 3.2.7 4.1-.2-2.1 1.2-3.1 2.4-4.2.2 2.5 3 3.7 3 7A5.2 5.2 0 0 1 11 21a5.5 5.5 0 0 1-5.5-5.6c0-4.1 3.4-6.4 4.9-9.6.5 1.7.1 3.1-.4 4.2 2-1.6 3.4-3.8 3-7.2Z"/>',
+  balance:'<path d="M4 20V10M10 20V5M16 20v-7M22 20H2"/>',
+  chart:'<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-7"/>',
+  tools:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  ai:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="m5.6 5.6 2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="4"/><path d="M10.5 12h3M12 10.5v3"/>',
+  tag:'<path d="M20 13 13 20l-9-9V4h7l9 9Z"/><circle cx="8.5" cy="8.5" r="1.2"/>',
+  coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M10 10h4M10 14h4"/>',
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9.5 8h5M9.5 12h5"/>',
+  swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  check:'<rect x="3" y="6" width="18" height="12" rx="2.4"/><path d="M7 11h5M7 14h3"/><path d="m15 12 1.6 1.6L20 10"/>',
+  rate:'<path d="M3 17 9 11l3.5 3.5L21 6"/><path d="M21 11V6h-5"/>',
+  cloud:'<path d="M18.5 18A4 4 0 0 0 17 10.2 6.5 6.5 0 1 0 6 16"/><path d="M6 18h12.5"/>',
+  shield:'<path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.2-7.5 9.5-4.4-1.3-7.5-4.9-7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/>',
+  bolt:'<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/>',
+  lock:'<rect x="4.5" y="10" width="15" height="10.5" rx="2.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>',
+  time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/>',
+  head:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13.5" width="4" height="6" rx="1.7"/><rect x="17.5" y="13.5" width="4" height="6" rx="1.7"/><path d="M20 19.5c0 1.4-1.6 2.5-4 2.5"/>',
+  discount:'<path d="M20 13 13 20l-9-9V4h7l9 9Z"/><circle cx="8.5" cy="8.5" r="1.2"/><path d="m9.5 15.5 5-5"/>',
+  history:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5V9H8"/><path d="M12 8v4.4l3 1.8"/>',
+  bubble:'<circle cx="12" cy="13" r="7"/><circle cx="17.5" cy="6.5" r="2.5"/>',
+  infinity:'<path d="M8.5 9a3.5 3.5 0 1 0 0 6c2.6 0 4.2-6 6.9-6a3.5 3.5 0 1 1 0 6c-2.7 0-4.3-6-6.9-6Z"/>'
+};
+function svg(name){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'
+    + (I[name] || I.home) + '</svg>';
+}
+
+/* ── قابلیت‌ها ─────────────────────────────────────────────────────────────
+   NOT a list. The features are the app's own — `PERKS` in gold.html, the card
+   a shopkeeper reads inside عیار — handed here by the server as
+   `window.GOLD_PERKS`. This file only decides which drawing goes beside each
+   one, so a feature added to the app appears here, and is COUNTED here, with
+   nothing to remember.
+
+   A title with no drawing gets the default rather than nothing: a new perk
+   must be able to reach the site the same day it reaches the app, and picking
+   its icon can wait. */
+var FEAT_ICON = {
+  'همراه تو در تمام دورهٔ اشتراک':'infinity', 'ثبت بی‌شمار':'receipt',
+  'شش عمل روشن':'swap', 'مرجوعی':'history', 'تخفیف روی فاکتور':'discount',
+  'قیمت روی هر جنس':'rate', 'اجرت تومانی نقره':'coin',
+  'مشتری بی‌شمار':'people', 'بانک و صندوق':'bank',
+  'خرج و درآمد روزانه':'flow', 'سرمایه‌گذارها':'invest',
+  'موجودی و انبار':'stock', 'ذوب و آبشده':'melt',
+  'آبشدهٔ شرطی':'time', 'بیلان لحظه‌ای':'balance',
+  'تحلیل سود و زیان':'chart', 'مطالبات، جنس به جنس':'history',
+  'ماشین‌حساب سه‌طرفه':'tools', 'عیار AI':'ai', 'طلب و بدهی':'swap',
+  'حواله':'swap', 'چک‌ها با سررسید':'check', 'تاریخچهٔ هر جنس':'time',
+  'چاپ رسید فارسی':'receipt', 'اتیکت ویترین':'tag', 'نرخ و روند نرخ':'rate',
+  'حباب سکه':'bubble', 'تخفیف با حساب‌وکتاب':'discount',
+  'روی هر دستگاه':'cloud', 'بکاپ خودکار':'shield', 'کاملا خصوصی':'lock',
+  'سرعت بی‌مکث':'bolt', 'پشتیبانی مستقیم':'head'
+};
+
+var FEATURES = (window.GOLD_PERKS || []).map(function(p){
+  return [FEAT_ICON[p.title] || 'stock', p.title, p.body];
+});
+
+var SECTIONS = [
+  ['home','خانه'],['people','مشتری'],['bank','بانک'],['flow','خرج'],
+  ['invest','سرمایه‌گذار'],['stock','موجودی'],['balance','بیلان'],
+  ['melt','ذوب'],['chart','تحلیل'],['ai','عیار AI'],['tag','اتیکت'],
+  ['tools','ابزار']
+];
+
+var FAQ = [
+  ['عیار چه ارزهایی را پشتیبانی می‌کند؟',
+   'دلار، تتر، یورو، درهم، لیر، پوند، دلار کانادا، یوان، دینار عراق و روبل. هر ارز مانده و نرخ خودش را دارد و ارزش روزش در بیلان دیده می‌شود.'],
+  ['اطلاعاتم کجا می‌ماند و چه کسی می‌بیندش؟',
+   'دفتر هر حساب کاملا جداگانه در سیستم به شکل رمزنگاری ذخیره می‌شود. اطلاعات حساب فقط با رمز عبور شما قابل دسترسی است.'],
+  ['روی کامپیوتر هم کار می‌کند؟',
+   'بله. می‌توان عیار را در هر سیستمی داشت. هر چیزی که ذخیره کنی، همان لحظه روی سیستم دیگرت هم هست.'],
+  ['چگونه اطلاعات را وارد کنم؟',
+   'هم می‌توان از صفر اطلاعات را وارد کرد، هم می‌توان فایل بکاپ برنامه‌های حسابداری دیگر مثل پرگار، زرین و … را در عیار وارد کرد.'],
+  ['چطور شروع کنم؟',
+   'یک حساب بساز، نرخ امروز را وارد کن و همان لحظه اولین سند را بزن. مشتری‌ها و موجودی را هم می‌توانی کم‌کم اضافه کنی؛ لازم نیست همه‌چیز از روز اول کامل باشد.'],
+  ['رسید و اتیکت هم دارد؟',
+   'بله. رسید فارسی با نام و نشان مغازهٔ خودت چاپ می‌شود، و برای ویترین هم اتیکت با وزن و عیار و درصد اجرت.'],
+  ['اگر جایی گیر کردم؟',
+   'پشتیبانی بی‌واسطه. می‌توانید با ما تماس بگیرید و مشکلات خود را راحت بیان کنید.']
+];
+
+/* ── build ───────────────────────────────────────────────────────────────── */
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                  .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+(function build(){
+  var g = document.getElementById('featGrid'), out = [], i;
+  for(i = 0; i < FEATURES.length; i++){
+    var p = FEATURES[i];
+    /* Only the first two rows are worth a stagger; the rest arrive as whole
+       rows anyway, and a 27-step cascade reads as lag, not as craft. */
+    out.push('<div class="pane glow f rv"'
+      + (i < 8 ? ' style="--d:' + (i * 55) + 'ms"' : '') + '>'
+      + '<span class="fi">' + svg(p[0]) + '</span>'
+      + '<div class="fx"><b>' + esc(p[1]) + '</b>'
+      + '<span>' + esc(p[2]) + '</span></div></div>');
+  }
+  g.innerHTML = out.join('');
+
+  var t = document.getElementById('tabGrid');
+  out = [];
+  for(i = 0; i < SECTIONS.length; i++)
+    out.push('<div class="t">' + svg(SECTIONS[i][0])
+      + '<span>' + esc(SECTIONS[i][1]) + '</span></div>');
+  t.innerHTML = out.join('');
+
+  /* The currency pills come from `CURRENCIES` in gold_shop.py. Keeping the
+     server list visible here is part of the same promise as PERKS: the sales
+     page describes the product that exists today, never yesterday's list. */
+  var cg = document.getElementById('currencyGrid');
+  var currencies = window.GOLD_CURRENCIES || [];
+  out = [];
+  for(i = 0; i < currencies.length; i++)
+    out.push('<span><b>' + esc(currencies[i].code) + '</b><em>'
+      + esc(currencies[i].name) + '</em></span>');
+  if(cg) cg.innerHTML = out.join('');
+  var currencyCounts = document.querySelectorAll('[data-currency-count]');
+  for(i = 0; i < currencyCounts.length; i++)
+    currencyCounts[i].textContent = fa(currencies.length);
+
+  /* Somebody who already has a ledger is not being sent to a login form: the
+     three buttons that would have opened the door open the ledger instead.
+     The LABEL beside each of them is swapped in CSS (`html.gold-in`), so what
+     the reader sees is right in the first frame and only the destination is
+     set here. */
+  if(window.GOLD_SIGNED_IN){
+    var ins = document.querySelectorAll('a[data-in-href]');
+    for(i = 0; i < ins.length; i++)
+      ins[i].setAttribute('href', ins[i].getAttribute('data-in-href'));
+  }
+
+  var f = document.getElementById('faqList');
+  out = [];
+  for(i = 0; i < FAQ.length; i++)
+    out.push('<div class="q rv"' + (i < 4 ? ' style="--d:' + (i * 60) + 'ms"' : '')
+      + '><button type="button" aria-expanded="false">'
+      + '<span>' + esc(FAQ[i][0]) + '</span>'
+      + '<span class="pm" aria-hidden="true"><svg viewBox="0 0 24 24">'
+      + '<path d="M12 5v14M5 12h14"/></svg></span></button>'
+      + '<div class="a"><div><p>' + esc(FAQ[i][1]) + '</p></div></div></div>');
+  f.innerHTML = out.join('');
+
+  /* Counted, never typed — the same rule the app's own pro card keeps. */
+  var counters = document.querySelectorAll('[data-count]');
+  for(i = 0; i < counters.length; i++){
+    var c = counters[i];
+    if(c.hasAttribute('data-perks'))
+      c.setAttribute('data-count', String(FEATURES.length));
+    if(c.hasAttribute('data-sections'))
+      c.setAttribute('data-count', String(SECTIONS.length));
+  }
+})();
+
+/* ── reveal, counters, and the live/idle switch ─────────────────────────── */
+(function watch(){
+  if(!('IntersectionObserver' in window)){
+    var all = document.querySelectorAll('.rv');
+    for(var i = 0; i < all.length; i++) all[i].classList.add('in');
+    return;
+  }
+
+  var reveal = new IntersectionObserver(function(entries){
+    for(var i = 0; i < entries.length; i++){
+      if(!entries[i].isIntersecting) continue;
+      entries[i].target.classList.add('in');
+      reveal.unobserve(entries[i].target);
+      count(entries[i].target);
+    }
+  }, {rootMargin: '0px 0px -8% 0px', threshold: 0.08});
+
+  var rv = document.querySelectorAll('.rv');
+  for(var i = 0; i < rv.length; i++) reveal.observe(rv[i]);
+
+  /* A counter inside the hero is above the fold before the observer has said
+     anything, so the hero's own numbers are started by hand. */
+  count(document.getElementById('hero'));
+
+  /* The idle contract. A section with motion in it is `.stage`; it is `.live`
+     only while some of it is on the screen. Everything that loops — the
+     aurora, the float, the pulses down the wires, the sweep on the last card
+     — is paused by CSS the moment this class comes off, so a page left open
+     at the bottom (or in a background tab) costs nothing. */
+  var live = new IntersectionObserver(function(entries){
+    for(var i = 0; i < entries.length; i++)
+      entries[i].target.classList.toggle('live', entries[i].isIntersecting);
+  }, {threshold: 0});
+  var stages = document.querySelectorAll('.stage');
+  for(var j = 0; j < stages.length; j++) live.observe(stages[j]);
+})();
+
+/* Counts every `[data-count]` inside a container, once. Interpolation is
+   eased so the number lands rather than stopping dead. */
+function count(root){
+  if(!root || !root.querySelectorAll) return;
+  var els = root.querySelectorAll('[data-count]');
+  if(root.getAttribute && root.hasAttribute('data-count')) {
+    els = [root];
+  }
+  for(var i = 0; i < els.length; i++) run(els[i]);
+
+  function run(el){
+    if(el.__done) return;
+    el.__done = true;
+    var to = parseFloat(el.getAttribute('data-count'));
+    var dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+    var small = el.querySelector('small');
+    var tail = small ? small.outerHTML : '';
+    if(REDUCED || !window.requestAnimationFrame){
+      el.innerHTML = fa(to, dec) + tail;
+      return;
+    }
+    var t0 = 0, dur = 1250;
+    requestAnimationFrame(function step(t){
+      if(!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      el.innerHTML = fa(to * e, dec) + tail;
+      if(k < 1) requestAnimationFrame(step);
+    });
+  }
+}
+
+/* ── the phone's five screens ────────────────────────────────────────────── */
+(function screens(){
+  var stage = document.getElementById('phoneStage');
+  if(!stage) return;
+  var scrs = stage.querySelectorAll('.shot');
+  var bar = document.getElementById('dots');
+  var at = 0, timer = null;
+
+  /* The buttons are the screens: their names are read off the photographs
+     rather than typed here, so a screen that is added, renamed or dropped
+     cannot leave a button behind that points at nothing. */
+  var out = [];
+  for(var k = 0; k < scrs.length; k++)
+    out.push('<button type="button" role="tab" data-go="' + k + '"'
+      + (k ? '' : ' class="on"')
+      + ' aria-selected="' + (k ? 'false' : 'true') + '">'
+      + esc(scrs[k].getAttribute('data-label')) + '</button>');
+  bar.innerHTML = out.join('');
+  var dots = bar.children;
+
+  /* The two chips beside the glass belong to the screen ON the glass. Each
+     photograph carries its own pair as `data-c1` / `data-c2` («label|value»),
+     so they are one thing that moves together and a chip cannot be left
+     describing a screen that has gone. */
+  var chips = stage.querySelectorAll('.float');
+
+  function facts(img){
+    for(var c = 0; c < chips.length; c++){
+      var raw = (img.getAttribute('data-c' + (c + 1)) || '').split('|');
+      chips[c].querySelector('i').textContent = raw[0] || '';
+      chips[c].querySelector('b').textContent = raw[1] || '';
+    }
+  }
+  function swapFacts(img){
+    /* Out, change, in. Changing the words of something that is fully on the
+       screen reads as a glitch rather than as a change. */
+    for(var c = 0; c < chips.length; c++) chips[c].classList.add('swap');
+    setTimeout(function(){
+      facts(img);
+      for(var c = 0; c < chips.length; c++) chips[c].classList.remove('swap');
+    }, 280);
+  }
+
+  function go(n, manual){
+    at = (n + scrs.length) % scrs.length;
+    for(var i = 0; i < scrs.length; i++){
+      scrs[i].classList.toggle('on', i === at);
+      dots[i].classList.toggle('on', i === at);
+      dots[i].setAttribute('aria-selected', i === at ? 'true' : 'false');
+    }
+    swapFacts(scrs[at]);
+    if(manual) restart();
+  }
+  facts(scrs[0]);
+  function tick(){ go(at + 1); }
+  function restart(){
+    stop();
+    /* Advancing on a timer is the only thing on this page that is neither CSS
+       nor a one-shot, so it obeys the same rule by hand: no timer at all when
+       the glass is off the screen or the tab is in the background. */
+    if(!REDUCED) timer = setInterval(tick, 3000);
+  }
+  function stop(){ if(timer){ clearInterval(timer); timer = null; } }
+
+  for(var i = 0; i < dots.length; i++)
+    dots[i].addEventListener('click', function(){
+      go(parseInt(this.getAttribute('data-go'), 10), true);
+    });
+
+  if('IntersectionObserver' in window){
+    /* threshold 0, and the reason matters: this box is about 780px tall, so
+       «a quarter of it» is 195 pixels — on a phone, where the frame sits low
+       in the hero, the page could be open with the phone plainly in view and
+       the rotation would not have started. Any pixel of it on the screen is
+       enough; the same rule the `.live` observer keeps for the animations. */
+    new IntersectionObserver(function(e){
+      if(e[0].isIntersecting && !document.hidden) restart(); else stop();
+    }, {threshold: 0}).observe(stage);
+  } else restart();
+
+  document.addEventListener('visibilitychange', function(){
+    document.documentElement.classList.toggle('page-hidden', document.hidden);
+    if(document.hidden) stop();
+    else if(stage.classList.contains('live')) restart();
+  });
+
+  /* Swipe, because the thing on the screen is shaped like a phone and a
+     phone is swiped. RTL: dragging towards the left goes FORWARD, the same
+     direction the dots run. Passive listeners — this never blocks a scroll,
+     and a mostly-vertical drag is left alone entirely. */
+  var sx = 0, sy = 0, tracking = false;
+  stage.addEventListener('touchstart', function(ev){
+    if(ev.touches.length !== 1) return;
+    sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; tracking = true;
+  }, {passive: true});
+  stage.addEventListener('touchend', function(ev){
+    if(!tracking) return;
+    tracking = false;
+    var t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    go(at + (dx < 0 ? 1 : -1), true);
+  }, {passive: true});
+
+  /* A little parallax under the pointer. Desktop only, one rAF, and it never
+     reads layout inside the move handler. */
+  if(window.matchMedia && matchMedia('(hover:hover)').matches && !REDUCED){
+    var phone = document.getElementById('phone'), queued = false, mx = 0, my = 0;
+    stage.addEventListener('pointermove', function(ev){
+      var r = stage.getBoundingClientRect();
+      mx = (ev.clientX - r.left) / r.width - .5;
+      my = (ev.clientY - r.top) / r.height - .5;
+      if(queued) return;
+      queued = true;
+      requestAnimationFrame(function(){
+        queued = false;
+        phone.style.setProperty('--ry', (mx * 13).toFixed(2) + 'deg');
+        phone.style.setProperty('--rx', (-my * 9).toFixed(2) + 'deg');
+      });
+    });
+    stage.addEventListener('pointerleave', function(){
+      phone.style.setProperty('--ry', '0deg');
+      phone.style.setProperty('--rx', '0deg');
+    });
+  }
+})();
+
+/* ── the questions ───────────────────────────────────────────────────────── */
+document.getElementById('faqList').addEventListener('click', function(ev){
+  var btn = ev.target.closest ? ev.target.closest('button') : null;
+  if(!btn) return;
+  var q = btn.parentNode, open = q.classList.contains('open');
+  /* One at a time: an accordion whose answers can all be open at once is a
+     page with no shape, and the reader loses the question they were on. */
+  var all = this.querySelectorAll('.q');
+  for(var i = 0; i < all.length; i++){
+    all[i].classList.remove('open');
+    all[i].querySelector('button').setAttribute('aria-expanded', 'false');
+  }
+  if(!open){
+    q.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+  }
+});
+
+/* ── the bar and the rail ────────────────────────────────────────────────── */
+(function chrome(){
+  var nav = document.getElementById('nav'), prog = document.getElementById('prog');
+  var hero = document.getElementById('hero'), queued = false;
+
+  function paint(){
+    queued = false;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')';
+    nav.classList.toggle('stuck', y > 24);
+    /* The hero's lights drift a little with the page. Scroll-driven rather
+       than time-driven, so it is alive while you move and perfectly still
+       when you stop — which is the whole difference in what it costs. */
+    if(y < window.innerHeight * 1.4)
+      hero.style.setProperty('--par', (y * .12).toFixed(1) + 'px');
+  }
+  addEventListener('scroll', function(){
+    if(queued) return;
+    queued = true;
+    requestAnimationFrame(paint);
+  }, {passive: true});
+  paint();
+
+  /* Pointer-tracked gloss, for the panes that ask for it. One listener on the
+     document, two custom properties, no layout read per move beyond the
+     card's own box. */
+  if(window.matchMedia && matchMedia('(hover:hover)').matches){
+    var pending = null;
+    document.addEventListener('pointermove', function(ev){
+      var card = ev.target.closest ? ev.target.closest('.glow') : null;
+      if(!card) return;
+      pending = [card, ev.clientX, ev.clientY];
+      if(pending.queued) return;
+      requestAnimationFrame(function(){
+        if(!pending) return;
+        var r = pending[0].getBoundingClientRect();
+        pending[0].style.setProperty('--mx',
+          (((pending[1] - r.left) / r.width) * 100).toFixed(1) + '%');
+        pending[0].style.setProperty('--my',
+          (((pending[2] - r.top) / r.height) * 100).toFixed(1) + '%');
+        pending = null;
+      });
+    }, {passive: true});
+  }
+})();
+
+/* «نصب روی گوشی» on the sales page.
+
+   `gold.html` owns the full version of this (a card on خانه, a permanent row
+   in تنظیمات); this is the smallest honest form of the same thing, for the
+   page a shopkeeper reads BEFORE there is an app to open. It shows nothing
+   unless the browser has actually offered — Chromium by handing over its
+   event, iOS by being iOS — because a button that cannot install is how «نصب
+   کار نمی‌کند» starts. */
+(function(){
+  var cta = document.getElementById('installCta');
+  var tip = document.getElementById('installTip');
+  if(!cta) return;
+  var held = null;
+  function standalone(){
+    try{ return !!(navigator.standalone === true ||
+      matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; }
+  }
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if(standalone()) return;            /* already installed: say nothing */
+  if(ios) cta.hidden = false;
+  /* NOT prevented: holding the event back also tells Chromium to drop
+     its own install offer, and an app that silences the browser and then
+     fails to show its own button cannot be installed at all. The event
+     stays usable for our button either way. And the offer is revealed at
+     once — gating it on an ACTIVE worker made a registration that failed
+     for any reason (a 302 on the script, private mode, a dead network)
+     into a permanent «در حال آماده‌سازی نصب…». Chromium has not needed a
+     worker to install since 108. */
+  addEventListener('beforeinstallprompt', function(e){
+    held = e; cta.hidden = false;
+  });
+  addEventListener('appinstalled', function(){
+    held = null; cta.hidden = true; if(tip) tip.hidden = true;
+  });
+  cta.addEventListener('click', function(){
+    if(held){
+      var e = held; held = null;
+      cta.hidden = true;
+      try{ e.prompt(); }catch(x){}
+      return;
+    }
+    if(tip) tip.hidden = false;       /* iOS has no prompt — only a recipe */
+  });
+})();
+</script>
+</body>
+</html>

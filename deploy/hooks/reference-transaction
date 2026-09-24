@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Refuse to move `refs/ayar/*` from anywhere but the release system itself.
+
+Defence in depth, not the primary defence. The authority on what customers run
+is the control database, which is root-owned and mode 0700 and which the agent
+cannot read or write; the git refs are a mirror kept so a human can run
+`git log ayar/published..HEAD` and see the queue.
+
+But a stale or forged mirror is still misleading, and the agent must be able to
+write `.git` in order to commit at all. So this refuses any attempt to move
+those refs that is not (a) running as root and (b) carrying the marker the
+publish path sets. An agent has neither.
+
+Aborting in the `prepared` phase cancels the whole transaction, so a refusal
+leaves the ref exactly where it was.
+"""
+
+import os
+import sys
+
+PROTECTED = "refs/ayar/"
+MARKER = "AYAR_REF_UPDATE"
+
+
+def main():
+    phase = sys.argv[1] if len(sys.argv) > 1 else ""
+    if phase != "prepared":
+        return 0
+    touched = []
+    for line in sys.stdin:
+        parts = line.strip().split(" ")
+        if len(parts) >= 3 and parts[2].startswith(PROTECTED):
+            touched.append(parts[2])
+    if not touched:
+        return 0
+    if os.geteuid() == 0 and os.environ.get(MARKER) == "1":
+        return 0
+    sys.stderr.write(
+        "\n✋ %s فقط از مسیر انتشار عیار جابه‌جا می‌شود.\n"
+        "   این ref می‌گوید مشتری‌ها روی چه کدی هستند؛ دست‌کاری دستی‌اش\n"
+        "   یعنی صف آپدیت‌ها دروغ بگوید.\n\n" % "، ".join(touched))
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

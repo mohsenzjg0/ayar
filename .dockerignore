@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.claude
+data
+deploy
+docs
+scripts
+__pycache__
+**/__pycache__
+*.py[cod]
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+*.tar
+*.tar.gz

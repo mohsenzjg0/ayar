@@ -1,0 +1,39 @@
+[Unit]
+Description=Ayar release gateway — routes each site to its lane and guards publishing
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+# Runs from COPIES in /usr/local/lib/ayar-release, never from the repo. The
+# agent can write the repo — it has to, that is its job — so the process that
+# decides what customers see must not be the file the agent can edit.
+WorkingDirectory=/usr/local/lib/ayar-release
+EnvironmentFile=/etc/ayar-release.env
+ExecStart=/usr/bin/python3 /usr/local/lib/ayar-release/ayar_gate.py
+Restart=always
+RestartSec=2
+UMask=0077
+
+# The gateway needs docker to swap a lane during a publish or a rollback, so
+# unlike its predecessor it cannot have the socket made inaccessible. Every
+# other surface is closed.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/ayar-release /opt/mohsen-app/.git /var/tmp
+ReadOnlyPaths=/opt/mohsen-app
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+
+MemoryMax=320M
+CPUQuota=50%
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

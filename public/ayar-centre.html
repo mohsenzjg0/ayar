@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>مرکز انتشار عیار</title>
+<style>
+/* One screen, no framework, no CDN. The centre has to work on the worst day
+   this server has, so it depends on nothing it did not ship with.
+
+   Vazirmatn is عیار's own face, served from this same domain by the stable
+   lane — the release centre should not be the one screen in the product that
+   reads like a terminal. `swap` so a slow font never delays the queue, and a
+   real Persian fallback stack behind it for the moment before it lands. */
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;
+  font-display:swap;src:url('/fonts/Vazirmatn.woff2') format('woff2');}
+:root{
+  --bg:#f6f6f7; --card:#fff; --ink:#15161a; --dim:#6b6d76; --line:#e3e4e8;
+  --accent:#8a6a12; --accent-ink:#fff; --ok:#1c7a4a; --warn:#9a6212;
+  --bad:#b23b3b; --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1012; --card:#17181c; --ink:#eceef2; --dim:#9a9ca6; --line:#26282f;
+  --accent:#d4a72c; --accent-ink:#1a1500; --ok:#4ac489; --warn:#e0a94a;
+  --bad:#f0736f; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark;
+}}
+:root[data-theme=dark]{
+  --bg:#0f1012; --card:#17181c; --ink:#eceef2; --dim:#9a9ca6; --line:#26282f;
+  --accent:#d4a72c; --accent-ink:#1a1500; --ok:#4ac489; --warn:#e0a94a;
+  --bad:#f0736f; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.75 'Vazirmatn',-apple-system,system-ui,'Segoe UI',Tahoma,sans-serif;
+  padding:0 16px env(safe-area-inset-bottom,0px);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input{font-family:inherit}
+.wrap{max-width:820px;margin:0 auto;padding-block:20px 64px}
+h1{font-size:20px;font-weight:700;margin:0 0 3px;letter-spacing:-.015em}
+.sub{color:var(--dim);font-size:13px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{font-size:13px;margin:0 0 12px;color:var(--dim);font-weight:700;
+  letter-spacing:.01em}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.lane{border:1px solid var(--line);border-radius:11px;padding:11px 13px;
+  background:var(--bg)}
+.lane b{display:block;font-size:12px;color:var(--dim);font-weight:600;margin-bottom:3px}
+.lane code{font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,
+  'JetBrains Mono',monospace;letter-spacing:.01em}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;
+  margin-inline-start:6px;vertical-align:middle}
+.dot.up{background:var(--ok)} .dot.down{background:var(--bad)}
+.dot.none{background:var(--dim);opacity:.4}
+ul.queue{list-style:none;margin:0;padding:0}
+ul.queue li{border:1px solid var(--line);border-radius:11px;padding:11px 13px;
+  margin-bottom:8px;display:flex;gap:11px;align-items:flex-start;
+  transition:border-color .15s ease,background .15s ease}
+ul.queue li.picked{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+ul.queue li.blocked{border-color:var(--warn)}
+ul.queue li.removed{opacity:.55}
+.gone{width:19px;height:19px;flex:0 0 auto;margin-top:3px;border-radius:5px;
+  border:1px solid var(--line);position:relative}
+.gone::after{content:"";position:absolute;inset:50% 3px auto 3px;height:1.5px;
+  background:var(--dim)}
+ul.queue li.unknown{border-color:var(--bad)}
+ul.queue input[type=checkbox]{width:19px;height:19px;margin-top:3px;flex:0 0 auto;
+  accent-color:var(--accent)}
+.meta{flex:1;min-width:0}
+.meta .t{font-weight:700;font-size:15px}
+.meta .d{color:var(--dim);font-size:13.5px;margin-top:3px;line-height:1.65}
+.tags{margin-top:5px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;
+  padding:1px 8px;color:var(--dim)}
+.tag.high{color:var(--bad);border-color:var(--bad)}
+.tag.med{color:var(--warn);border-color:var(--warn)}
+button{font:inherit;font-weight:600;border-radius:10px;padding:9px 15px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  cursor:pointer;transition:transform .08s ease,opacity .15s ease}
+button:active{transform:scale(.98)}
+button[disabled]{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button.small{padding:5px 11px;font-size:12px;border-radius:8px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.msg{border-radius:11px;padding:11px 13px;margin-bottom:12px;font-size:14px;
+  border:1px solid var(--line);white-space:pre-wrap}
+.msg.err{border-color:var(--bad);color:var(--bad)}
+.msg.ok{border-color:var(--ok);color:var(--ok)}
+.msg.info{border-color:var(--accent)}
+input.code{font:600 22px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.35em;text-align:center;width:100%;max-width:230px;padding:12px;
+  border-radius:11px;border:1px solid var(--line);background:var(--bg);
+  color:var(--ink);direction:ltr}
+.hist{font-size:12.5px;color:var(--dim);max-height:220px;overflow-y:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;
+  text-align:left}
+.hist div{padding:2px 0;border-bottom:1px solid var(--line)}
+.empty{color:var(--dim);font-size:13.5px;text-align:center;padding:18px 0}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:20px}
+@media(max-width:480px){.wrap{padding-block:14px 48px}}
+
+/* ── versions ─────────────────────────────────────────────────────────── */
+.lane .ver{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em;
+  line-height:1.3;margin-bottom:2px}
+.lane .ver small{font-size:12.5px;font-weight:600;color:var(--dim)}
+.lane code{font-size:12px;color:var(--dim)}
+.v{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* ── the release note: required, and shown exactly as customers will see it */
+.bumps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bumps button{padding:7px 12px;font-size:13px;border-radius:999px}
+.bumps button.on{border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.bumps button b{font-weight:800;margin-inline-start:4px}
+textarea.notes{width:100%;min-height:128px;resize:vertical;border-radius:11px;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  font:15px/1.9 'Vazirmatn',-apple-system,system-ui,Tahoma,sans-serif;
+  padding:10px 12px}
+textarea.notes:focus{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  outline-offset:1px}
+textarea.notes[readonly]{opacity:.75}
+.need{color:var(--warn);font-weight:600}
+.preview{border:1px dashed var(--line);border-radius:18px;padding:18px 16px 16px;
+  background:var(--bg);max-width:440px;margin:0 auto}
+.pv-h{font-size:18px;font-weight:800;text-align:center;margin:0 0 12px}
+.pv-l{list-style:none;margin:0 0 16px;padding:4px 14px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line)}
+.pv-l li{position:relative;padding:8px 18px 8px 0;font-size:14.5px;line-height:1.8}
+.pv-l li+li{border-top:1px solid var(--line)}
+.pv-l li::before{content:"";position:absolute;right:2px;top:1.05em;width:7px;
+  height:7px;border-radius:50%;background:#22c55e;
+  box-shadow:0 0 0 3px color-mix(in srgb,#22c55e 18%,transparent)}
+.pv-l li.ph{color:var(--dim)}
+.pv-ok{display:block;width:100%;height:50px;border-radius:15px;border:0;
+  color:#fff;font-size:16px;font-weight:800;cursor:default;position:relative;
+  overflow:hidden;text-shadow:0 1px 0 rgba(0,0,0,.18);
+  background:linear-gradient(180deg,#4ade80 0%,#22c55e 42%,#16a34a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.12),
+    0 10px 22px -8px rgba(22,163,74,.65)}
+.pv-ok::before{content:"";position:absolute;inset:0 0 50% 0;border-radius:15px 15px 40% 40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06))}
+.pv-ok:active{transform:none}
+
+/* ── the versions customers have had ─────────────────────────────────── */
+.rel{border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin-bottom:8px}
+.rel .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rel .top b{font-size:15.5px}
+.rel .when{color:var(--dim);font-size:12px}
+.rel ul{margin:6px 0 0;padding-inline-start:18px;font-size:13.5px;color:var(--ink)}
+.rel .none{color:var(--dim);font-size:12.5px;margin-top:4px}
+.tag.now{color:var(--ok);border-color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مرکز انتشار عیار</h1>
+  <p class="sub">سایت تست همیشه آخرین کد را دارد. اینجا تصمیم می‌گیری چه چیزی به دست مشتری‌ها برسد.</p>
+
+  <div id="flash"></div>
+
+  <div class="card">
+    <h2>وضعیت</h2>
+    <div class="lanes" id="lanes"></div>
+  </div>
+
+  <div class="card">
+    <h2>در صف برای مشتری‌ها</h2>
+    <ul class="queue" id="queue"></ul>
+    <div id="loose"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="all">انتخاب همه</button>
+      <button id="none">هیچ‌کدام</button>
+      <span class="sub" style="margin:0" id="count"></span>
+    </div>
+  </div>
+
+  <div class="card" id="notescard" hidden>
+    <h2>یادداشت این نسخه — مشتری‌ها بعد از به‌روزرسانی یک بار می‌بینند</h2>
+    <div class="bumps" id="bumps">
+      <button data-bump="minor">قابلیت تازه <b class="v" data-next="minor"></b></button>
+      <button data-bump="patch">فقط رفع اشکال <b class="v" data-next="patch"></b></button>
+      <button data-bump="major">نسخهٔ بزرگ <b class="v" data-next="major"></b></button>
+    </div>
+    <textarea class="notes" id="notes" rows="6" dir="rtl" spellcheck="false"
+      placeholder="هر خط یک مورد. مثلاً:&#10;ثبت چند واریزی و حواله در یک فرم&#10;رفع اشکال نرخ در «اول در فرم ببینمش»"></textarea>
+    <p class="sub" style="margin:6px 0 14px" id="notesmeta"></p>
+    <h2>پیش‌نمایش — همین روی گوشی و کامپیوتر مشتری باز می‌شود</h2>
+    <div class="preview" id="preview"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" id="ask">درخواست کد تأیید</button>
+      <span class="sub" style="margin:0" id="askwhy"></span>
+    </div>
+  </div>
+
+  <div class="card" id="codecard" hidden>
+    <h2>کد تأیید</h2>
+    <p class="sub" style="margin-bottom:12px" id="codefor">کد شش‌رقمی به تلگرام خودت آمد. تا وقتی چیزی عوض نشود معتبر است.</p>
+    <div class="row">
+      <input class="code" id="code" inputmode="numeric" autocomplete="one-time-code"
+             maxlength="6" placeholder="······">
+      <button class="primary" id="go">منتشر کن</button>
+      <button id="edit">ویرایش یادداشت</button>
+      <button id="cancel">بی‌خیال</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>نسخه‌ها</h2>
+    <div id="releases"></div>
+  </div>
+
+  <div class="card">
+    <h2>کارهای دیگر</h2>
+    <div class="row">
+      <button class="danger" id="back">برگرداندن مشتری‌ها به نسخهٔ قبل</button>
+      <span class="sub" style="margin:0" id="outbox"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>تاریخچه</h2>
+    <div class="hist" id="hist"></div>
+  </div>
+
+  <p class="foot">انتشار بدون کد تلگرام ممکن نیست — حتی از داخل خود سرور.</p>
+</div>
+
+<script>
+"use strict";
+var CSRF = "", STATE = null, PICKED = {}, BUSY = false;
+// The release note being written. It is his text, so it survives a reload of
+// this page (the 20-second refresh never touches the box), and once a code has
+// been asked for it is frozen: the code approves exactly these words.
+var BUMP = "minor", FROZEN = false, DRAFT_KEY = "ayarCentreNotes";
+var BULLET = /^\s*(?:[-*\u2022\u00b7\u25aa\u25e6\u25cf\u2013\u2014]+|[0-9\u06f0-\u06f9\u0660-\u0669]{1,2}\s*[.)\-\u060c:])\s*/;
+
+function esc(s){ return String(s == null ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function el(id){ return document.getElementById(id); }
+
+// Persian digits, like every other screen in this app. Commit hashes are
+// deliberately left alone: they are hex identifiers a person copies and types
+// back, and "۹۰۱befc" is not something anyone can paste into git.
+var FA = "۰۱۲۳۴۵۶۷۸۹";
+function fa(s){ return String(s).replace(/[0-9]/g, function(d){ return FA[+d]; }); }
+
+function flash(text, kind){
+  el("flash").innerHTML = text
+    ? '<div class="msg ' + (kind || "info") + '">' + esc(text) + "</div>" : "";
+  if (text) window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function api(body){
+  return fetch("/api/gold/releases" + (body ? "" : ""), body ? {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-CSRF-Token": CSRF},
+    body: JSON.stringify(body)
+  } : {}).then(function(r){
+    return r.json().then(function(d){ d._status = r.status; return d; });
+  });
+}
+
+function short(c){ return c ? c.slice(0, 10) : "—"; }
+function ver(v){ return '<span class="v">' + esc(fa(v || "—")) + "</span>"; }
+function when(ts){
+  try{
+    return new Date(ts * 1000).toLocaleString("fa-IR", {timeZone: "Asia/Tehran",
+      year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"});
+  }catch(e){ return fa(new Date((ts + 12600) * 1000).toISOString().slice(0, 16).replace("T", " ")); }
+}
+
+function drawLanes(){
+  var L = STATE.lanes || {};
+  var names = {test: "سایت تست", stable: "مشتری‌ها", previous: "نسخهٔ قبل"};
+  el("lanes").innerHTML = ["stable", "test", "previous"].map(function(k){
+    var l = L[k] || {};
+    var cls = !l.commit ? "none" : (l.healthy ? "up" : "down");
+    var v = l.version ? ver(l.version) : '<span class="v">—</span>';
+    if (k === "test"){
+      v = ver(l.base || "");
+      if (l.ahead) v += ' <small>+ ' + fa(l.ahead) + " آپدیت</small>";
+    }
+    return '<div class="lane"><b>' + names[k] + '<span class="dot ' + cls + '"></span></b>'
+      + '<span class="ver">' + (l.commit ? v : "—") + "</span>"
+      + "<code>" + esc(short(l.commit)) + "</code></div>";
+  }).join("");
+}
+
+/* ── the release note ──────────────────────────────────────────────────── */
+function noteLines(){
+  return (el("notes").value || "").split(/\r?\n/).map(function(line){
+    return line.replace(BULLET, "").replace(/\s+/g, " ").trim();
+  }).filter(Boolean);
+}
+function nextVersion(){
+  if (FROZEN && STATE.awaiting_version) return STATE.awaiting_version;
+  return (STATE.next_versions || {})[BUMP] || "";
+}
+function noteProblem(lines){
+  var lim = STATE.limits || {notes: 20, note: 300, total: 4000};
+  if (!lines.length) return "اول یادداشت این نسخه را بنویس؛ بدون آن انتشار ممکن نیست.";
+  if (lines.length > lim.notes) return "حداکثر " + fa(lim.notes) + " مورد.";
+  for (var i = 0; i < lines.length; i++)
+    if (lines[i].length > lim.note) return "مورد " + fa(i + 1) + " از " + fa(lim.note) + " حرف بلندتر است.";
+  var total = lines.reduce(function(n, l){ return n + l.length; }, 0);
+  if (total > lim.total) return "روی هم حداکثر " + fa(lim.total) + " حرف.";
+  return "";
+}
+function drawNotes(){
+  var n = picked().length;
+  el("notescard").hidden = !n && !STATE.awaiting_code;
+  var nv = STATE.next_versions || {};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-next]"), function(b){
+    b.textContent = fa(nv[b.getAttribute("data-next")] || "");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bump]"), function(b){
+    b.classList.toggle("on", b.getAttribute("data-bump") === BUMP);
+    b.disabled = FROZEN || BUSY;
+  });
+  el("notes").readOnly = FROZEN;
+  var lines = noteLines(), why = noteProblem(lines);
+  el("notesmeta").innerHTML = lines.length
+    ? fa(lines.length) + " مورد" + (why ? ' — <span class="need">' + esc(why) + "</span>" : "")
+    : '<span class="need">' + esc(why) + "</span>";
+  el("preview").innerHTML = '<div class="pv-h">تغییرات نسخهٔ ' + ver(nextVersion()) + "</div>"
+    + '<ul class="pv-l">' + (lines.length
+      ? lines.map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("")
+      : '<li class="ph">موردهایی که می‌نویسی اینجا می‌آیند</li>') + "</ul>"
+    + '<button class="pv-ok" type="button" tabindex="-1">فهمیدم</button>';
+  el("ask").disabled = !n || !!why || BUSY || FROZEN;
+  el("askwhy").textContent = !n ? "" : why ? "" : FROZEN ? ""
+    : ("نسخهٔ " + fa(nextVersion()) + " با " + fa(n) + " آپدیت");
+}
+function saveDraft(){
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({text: el("notes").value, bump: BUMP})); }catch(e){}
+}
+function loadDraft(){
+  try{
+    var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (d && typeof d.text === "string"){ el("notes").value = d.text; }
+    if (d && (d.bump === "minor" || d.bump === "patch" || d.bump === "major")) BUMP = d.bump;
+  }catch(e){}
+}
+function dropDraft(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} }
+
+function drawReleases(){
+  var list = STATE.releases || [], L = STATE.lanes || {};
+  var now = (L.stable || {}).commit, prev = (L.previous || {}).commit;
+  el("releases").innerHTML = list.length ? list.map(function(r){
+    var tag = r.commit === now ? '<span class="tag now">دست مشتری‌ها</span>'
+      : r.commit === prev ? '<span class="tag">نسخهٔ قبل</span>' : "";
+    return '<div class="rel"><div class="top"><b>' + ver(r.version) + "</b>" + tag
+      + '<span class="when">' + esc(when(r.at)) + (r.updates ? " · " + fa(r.updates) + " آپدیت" : "")
+      + "</span></div>"
+      + (r.notes && r.notes.length
+        ? "<ul>" + r.notes.map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>"
+        : '<div class="none">پیش از یادداشت‌ها منتشر شده است.</div>')
+      + "</div>";
+  }).join("") : '<div class="empty">هنوز نسخه‌ای ثبت نشده است.</div>';
+}
+
+function drawQueue(){
+  var q = (STATE.queue || []);
+  var live = q.filter(function(u){ return !u.removed; });
+  var list = el("queue");
+  if (!q.length){
+    list.innerHTML = '<div class="empty">چیزی در صف نیست — مشتری‌ها همان کدی '
+      + 'را دارند که روی سایت تست است.</div>';
+  } else {
+    list.innerHTML = q.map(function(u){
+      var cls = u.removed ? "removed" : (u.known ? "" : "unknown");
+      if (PICKED[u.id] && !u.removed) cls += " picked";
+      var risk = u.risk === "high" ? '<span class="tag high">خطر بالا</span>'
+        : u.risk === "medium" ? '<span class="tag med">خطر متوسط</span>' : "";
+      var box = u.removed
+        ? '<span class="gone" aria-hidden="true"></span>'
+        : '<input type="checkbox" data-id="' + esc(u.id) + '"'
+          + (PICKED[u.id] ? " checked" : "") + (u.known ? "" : " disabled") + ">";
+      return '<li class="' + cls + '">' + box + '<div class="meta">'
+        + '<div class="t">' + esc(u.title) + (u.removed ? " — حذف شده" : "") + "</div>"
+        + '<div class="d">' + esc(u.detail) + "</div>"
+        + '<div class="tags"><span class="tag">' + esc(u.area) + "</span>" + risk
+        + '<span class="tag">' + fa(u.commits) + " کامیت</span>"
+        + (u.known ? "" : '<span class="tag high">بدون شناسنامه — منتشر نمی‌شود</span>')
+        + "</div></div>"
+        + (u.removed ? "" : '<button class="small danger" data-remove="'
+            + esc(u.id) + '">حذف</button>')
+        + "</li>";
+    }).join("");
+  }
+  var loose = STATE.loose || [];
+  el("loose").innerHTML = loose.length
+    ? '<div class="msg err">' + fa(loose.length) + ' کامیت بدون شناسنامه در صف است. '
+      + 'تا شناسنامه نگیرد، انتشار از آن رد نمی‌شود:\n'
+      + loose.map(function(c){ return "  " + c.sha + "  " + c.subject; }).join("\n")
+      + "</div>"
+    : "";
+  var n = Object.keys(PICKED).filter(function(k){ return PICKED[k]; }).length;
+  el("count").textContent = n
+    ? (fa(n) + " از " + fa(live.length) + " انتخاب شده")
+    : (fa(live.length) + " آپدیت منتظر است");
+  el("back").disabled = !STATE.previous_commit || BUSY;
+  el("outbox").textContent = STATE.outbox
+    ? ("صندوق تست: " + fa(STATE.outbox) + " پیام") : "صندوق تست خالی است";
+}
+
+function drawHistory(){
+  el("hist").innerHTML = (STATE.history || []).map(function(h){
+    var t = new Date((h.at + 12600) * 1000).toISOString().slice(0, 16).replace("T", " ");
+    return "<div>" + esc(fa(t)) + "  " + esc(h.action) + "</div>";
+  }).join("") || '<div class="empty">—</div>';
+}
+
+function draw(){ drawLanes(); drawQueue(); drawNotes(); drawReleases(); drawHistory();
+  el("codecard").hidden = !STATE.awaiting_code || !FROZEN;
+  if (STATE.awaiting_version)
+    el("codefor").textContent = "کد نسخهٔ " + fa(STATE.awaiting_version)
+      + " با همین یادداشت به تلگرامت آمد. تا وقتی چیزی — از جمله یادداشت — عوض نشود معتبر است.";
+}
+
+var FIRST = true;
+function load(){
+  return api(null).then(function(d){
+    if (!d.ok){ flash("مرکز انتشار در دسترس نیست.", "err"); return; }
+    CSRF = d.csrf; STATE = d.state;
+    if (STATE.awaiting_for && STATE.awaiting_for.length && !Object.keys(PICKED).length)
+      STATE.awaiting_for.forEach(function(id){ PICKED[id] = true; });
+    if (FIRST){
+      FIRST = false;
+      loadDraft();
+      // A code is out: put back the words it was issued for, and hold them.
+      var asked = STATE.awaiting_notes || [];
+      if (STATE.awaiting_code && asked.length){
+        el("notes").value = asked.join("\n");
+        var nv = STATE.next_versions || {};
+        for (var k in nv) if (nv[k] === STATE.awaiting_version) BUMP = k;
+        FROZEN = true;
+      }
+    }
+    if (!STATE.awaiting_code) FROZEN = false;
+    draw();
+  });
+}
+
+function picked(){
+  return Object.keys(PICKED).filter(function(k){ return PICKED[k]; });
+}
+
+function act(body, okMsg){
+  if (BUSY) return Promise.resolve();
+  BUSY = true; draw();
+  return api(body).then(function(d){
+    BUSY = false;
+    if (d.state){ STATE = d.state; }
+    if (!d.ok){
+      flash(d.error || "انجام نشد.", "err");
+      if (d.blocked){
+        var b = (STATE.queue || []).find(function(u){ return u.id === d.blocked; });
+        if (b) flash((d.error || "") + "\n\nدکمهٔ «حذف» کنار «" + b.title
+          + "» همین کار را می‌کند.", "err");
+      }
+      draw(); return d;
+    }
+    flash(okMsg(d), "ok");
+    draw(); return d;
+  }).catch(function(){
+    BUSY = false; flash("ارتباط با سرور قطع شد.", "err"); draw();
+  });
+}
+
+document.addEventListener("change", function(e){
+  var box = e.target.closest("input[type=checkbox][data-id]");
+  if (!box) return;
+  PICKED[box.dataset.id] = box.checked;
+  drawQueue(); drawNotes();
+});
+
+document.addEventListener("click", function(e){
+  var rm = e.target.closest("[data-remove]");
+  if (rm){
+    var id = rm.dataset.remove;
+    var u = (STATE.queue || []).find(function(x){ return x.id === id; });
+    if (!confirm("«" + (u ? u.title : id) + "» کامل حذف شود؟\n\n"
+      + "کدش برگردانده می‌شود و از سایت تست هم می‌رود. این کار برگشت‌پذیر "
+      + "نیست مگر با یک آپدیت تازه.")) return;
+    delete PICKED[id];
+    act({action: "remove", id: id}, function(d){
+      return "حذف شد (" + fa(d.commits) + " کامیت). سایت تست دارد دوباره ساخته "
+        + "می‌شود؛ نتیجه‌اش به تلگرام می‌آید.";
+    });
+  }
+});
+
+el("all").onclick = function(){
+  (STATE.queue || []).forEach(function(u){
+    if (!u.removed && u.known) PICKED[u.id] = true; });
+  drawQueue(); drawNotes();
+};
+el("none").onclick = function(){ PICKED = {}; drawQueue(); drawNotes(); };
+
+el("ask").onclick = function(){
+  var lines = noteLines();
+  if (noteProblem(lines)){ drawNotes(); el("notes").focus(); return; }
+  act({action: "request", updates: picked(), notes: lines, bump: BUMP}, function(d){
+    FROZEN = true;
+    el("notes").value = (d.notes || lines).join("\n");
+    saveDraft();
+    STATE.awaiting_version = d.version;
+    el("codecard").hidden = false;
+    setTimeout(function(){ el("code").focus(); }, 60);
+    return "کد تأیید نسخهٔ " + fa(d.version) + " به تلگرامت آمد. "
+      + fa(d.titles.length) + " آپدیت و " + fa((d.notes || []).length)
+      + " مورد یادداشت آمادهٔ انتشار است.";
+  }).then(function(){ draw(); });
+};
+
+el("go").onclick = function(){
+  var code = (el("code").value || "").trim();
+  if (code.length !== 6){ flash("کد شش رقم است.", "err"); return; }
+  flash("در حال پروِ انتشار روی دادهٔ واقعی… این چند دقیقه طول می‌کشد و تا "
+    + "تمام نشود چیزی برای مشتری‌ها عوض نمی‌شود.", "info");
+  act({action: "publish", updates: picked(), code: code, notes: noteLines(), bump: BUMP},
+      function(d){
+    PICKED = {}; el("code").value = ""; FROZEN = false;
+    el("notes").value = ""; BUMP = "minor"; dropDraft();
+    return "نسخهٔ " + fa(d.version) + " منتشر شد. " + fa(d.updates.length)
+      + " آپدیت به دست مشتری‌ها رسید و یادداشتش دفعهٔ بعد که اپ را باز کنند، یک بار نشانشان داده می‌شود.";
+  }).then(function(){ draw(); });
+};
+
+// Changing the words means a new code: the old one approved the old words.
+el("edit").onclick = function(){
+  FROZEN = false; el("code").value = ""; el("codecard").hidden = true;
+  drawNotes(); el("notes").focus();
+  flash("یادداشت را عوض کن و دوباره کد بگیر؛ کد قبلی برای متن قبلی بود.", "info");
+};
+el("cancel").onclick = function(){
+  FROZEN = false; el("codecard").hidden = true; el("code").value = ""; drawNotes();
+};
+
+el("notes").addEventListener("input", function(){ saveDraft(); drawNotes(); });
+el("bumps").addEventListener("click", function(e){
+  var b = e.target.closest("[data-bump]");
+  if (!b || FROZEN) return;
+  BUMP = b.getAttribute("data-bump"); saveDraft(); drawNotes();
+});
+
+el("back").onclick = function(){
+  var why = prompt("چرا برمی‌گردانی؟ (برای تاریخچه)");
+  if (why === null) return;
+  act({action: "rollback", why: why}, function(){
+    return "مشتری‌ها به نسخهٔ قبل برگشتند.";
+  });
+};
+
+load();
+setInterval(function(){ if (!BUSY) load(); }, 20000);
+</script>
+</body>
+</html>
