@@ -4307,10 +4307,27 @@ def admin_create_user(body):
 # drifted the day `gs_melt` arrived: melts outlived the wipe that was supposed
 # to remove them and pointed at customers and shelves that no longer existed.
 # A table added below and not added here is a leak, so there is one list.
-OWNED_TABLES = ("gs_investment_settlement", "gs_investment", "gs_txn",
-                "gs_customer", "gs_bank", "gs_cat", "gs_item", "gs_folder",
-                "gs_cheque", "gs_rate", "gs_close", "gs_balance", "gs_melt",
-                "gs_meta", "gs_brand")
+OWNED_TABLES = ("gs_investment_settlement", "gs_investment", "gs_txn_gem",
+                "gs_txn", "gs_customer", "gs_bank", "gs_cat", "gs_item",
+                "gs_folder", "gs_cheque", "gs_rate", "gs_close", "gs_balance",
+                "gs_melt", "gs_meta", "gs_brand")
+
+# Created by gold_ai the first time a shop opens عیار AI, so a ledger may not
+# have them yet — but they are the ledger's all the same: a wiped book must not
+# keep a «نبض دفتر» about entries it no longer has, nor a conversation quoting
+# them.
+LAZY_OWNED_TABLES = ("gs_ai_chat", "gs_ai_doc")
+
+
+def _delete_owned(conn, owner):
+    """Every row of one ledger. The caller holds `_DB_LOCK` and commits."""
+    for t in OWNED_TABLES:
+        conn.execute("DELETE FROM %s WHERE owner=?" % t, (owner,))
+    have = {r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'")}
+    for t in LAZY_OWNED_TABLES:
+        if t in have:
+            conn.execute("DELETE FROM %s WHERE owner=?" % t, (owner,))
 
 
 def delete_user(uid):
@@ -4320,8 +4337,7 @@ def delete_user(uid):
     if uid == ADMIN_OWNER:
         raise GoldError("دفتر مدیر حذف‌شدنی نیست.")
     with _DB_LOCK:
-        for t in OWNED_TABLES:
-            conn.execute("DELETE FROM %s WHERE owner=?" % t, (uid,))
+        _delete_owned(conn, uid)
         conn.execute("DELETE FROM gs_otp WHERE uid=?", (uid,))
         conn.execute("DELETE FROM gs_meta WHERE owner=? AND key=?",
                      (_SYSTEM_OWNER, _EMAIL_OK_KEY % uid))
@@ -4384,8 +4400,7 @@ def _day(v):
 
 
 def r2(x):
-    # Half rounds UP, the way `Math.round` does on the screen (see `rm`).
-    return math.floor(float(x or 0) * 100.0 + 0.5) / 100.0
+    return round(float(x or 0) + 0.0, 2)
 
 
 def rm(x):
@@ -4402,12 +4417,16 @@ def rm(x):
 
     Weights keep their decimals (`r3`/`r6`); a gram genuinely has thousandths.
 
-    Half rounds UP. Python's `round` goes to the even neighbour, so a سود of
-    ۵۳۰٬۵۱۲٫۵ was stored as ۵۳۰٬۵۱۲ while the form — `Math.round` — showed
-    ۵۳۰٬۵۱۳, and the receipt disagreed with the screen by one ریال. The rule
-    the customer sees is the rule the row keeps.
+    Half rounds AWAY FROM ZERO. Python's `round` goes to the even neighbour,
+    so a سود of ۵۳۰٬۵۱۲٫۵ was stored as ۵۳۰٬۵۱۲ while the form showed
+    ۵۳۰٬۵۱۳, and the receipt disagreed with the screen by one ریال. The form
+    prints through `money()` — `Math.round(Math.abs(n))` — which is half away
+    from zero on both sides of it, so a refund's ۵۳۰٬۵۱۲٫۵− is ۵۳۰٬۵۱۳− there
+    too. The rule the customer sees is the rule the row keeps.
     """
-    return float(math.floor(float(x or 0) + 0.5))
+    x = float(x or 0)
+    n = math.floor(abs(x) + 0.5)
+    return float(-n if x < 0 else n) + 0.0
 
 
 def r3(x):
@@ -10427,16 +10446,24 @@ def settle(owner, body):
     rate = _f(body.get("rate")) or rate_for(owner, day)
     if rate <= 0:
         raise GoldError("اول نرخ امروز را ثبت کن.")
-    grams = _f(body.get("grams"))
-    if not grams:
-        st = statement(owner, cid)
-        grams = st["gold"]
-    if not grams:
+    # The BALANCE decides the direction and caps the amount; the form only
+    # says how much of it. The sheet used to be filled with the signed
+    # balance, so a shop that owed three grams saw «-3», typed «2» for two of
+    # them — and the lost minus turned «we owe him less gold» into «we owe him
+    # two more grams and he owes us their price». More than the balance is not
+    # a تسویه either: it pushes the account past zero into a gold balance
+    # nobody traded.
+    owed = _f(statement(owner, cid)["gold"])
+    if abs(owed) < 0.0005:
         raise GoldError("مانده وزنی صفر است؛ چیزی برای تسویه نیست.")
+    grams = abs(_f(body.get("grams"))) or abs(owed)
+    if grams > abs(owed) + 0.001:
+        raise GoldError("ماندهٔ وزنی‌اش %s گرم است؛ بیشتر از آن تسویه نمی‌شود."
+                        % _q(abs(owed)))
     return add_txn(owner, {
         "kind": "settle", "customer_id": cid, "day": day, "rate": rate,
-        "weight": abs(grams), "purity": BASE_PURITY,
-        "total": abs(grams) * rate, "reverse": grams < 0,
+        "weight": grams, "purity": BASE_PURITY,
+        "total": grams * rate, "reverse": owed < 0,
         "title": _s(body.get("title"), 120) or "تسویه وزن به پول",
         "note": _s(body.get("note"), 500),
     })
@@ -11962,8 +11989,7 @@ def wipe_all(owner):
     """
     conn = db()
     with _DB_LOCK:
-        for t in OWNED_TABLES:
-            conn.execute("DELETE FROM %s WHERE owner=?" % t, (owner,))
+        _delete_owned(conn, owner)
         conn.commit()
     return {"ok": True, "wiped": True}
 

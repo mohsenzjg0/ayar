@@ -360,16 +360,18 @@ def test_reminder(g, gp, rec, uid, uid2):
     check("ویرایش ساعت متن را دست نمی‌زند", saved["body"] == cfg["body"])
     g.set_reminder_config(admin, {"at": "22:00"})
 
-    # NOT `uid`: this shop is account #1, and `can_send_notifications` grants
-    # owner 1 the notification console on purpose (it is «alibros» on the
-    # live system). uid2 is an ordinary account and is the right subject.
     check("کاربر عادی نمی‌تواند یادآوری همه را عوض کند",
           _raises(g.GoldError, g.set_reminder_config,
                   {"owner": uid2, "admin": False, "username": "shopb"},
                   {"enabled": False}))
-    check("اما حساب شمارهٔ ۱ (alibros) کنسول اعلان را دارد",
-          g.can_send_notifications({"owner": uid, "admin": False,
-                                    "username": "shopa"}))
+    # The console is granted by NAME. Being row 1 of gs_user is not a name —
+    # on a fresh ledger it is simply the first shop that signed up.
+    check("حساب شمارهٔ ۱ به‌خاطر شماره‌اش کنسول اعلان ندارد",
+          uid == 1 and not g.can_send_notifications(
+              {"owner": uid, "admin": False, "username": "shopa"}), uid)
+    check("alibros با نامش کنسول اعلان را دارد",
+          g.can_send_notifications({"owner": uid2, "admin": False,
+                                    "username": "alibros"}))
 
     # the run itself
     rec.calls = []
@@ -478,9 +480,9 @@ def test_http():
 
         # A shop of its own, with its own jar — the admin's CSRF token is
         # worthless in it (see GOLD-SHOP CSRF, gold-csrf-broke-the-harness).
-        # `can_send_notifications` grants account #1 the notification console
-        # (it is «alibros» on the live system), so an «ordinary user» fixture
-        # must not BE account #1. One throwaway account takes that id.
+        # Account #1 once got the notification console for its row number
+        # alone; it no longer does, but an «ordinary user» fixture that is
+        # not account #1 keeps this test honest either way.
         srv.post("/api/gold/admin/user/create",
                  {"username": "first", "password": "abcdefgh12",
                   "email": "first@shop.example", "phone": "09120000031"})

@@ -2560,6 +2560,126 @@ def test_no_demo_data():
                           for line in docker.splitlines()))
 
 
+# ══════════════════════════════════════════════════════════════════════════
+# The 2026-09-24 audit: each finding it proved, pinned so it stays fixed
+# ══════════════════════════════════════════════════════════════════════════
+def _raises(fn, *a):
+    import gold_shop as g
+    try:
+        fn(*a)
+    except g.GoldError:
+        return True
+    return False
+
+
+def test_audit_fixes():
+    print("\n── یافته‌های بازبینی ۲۰۲۶-۰۹-۲۴ ─────────────────────────────")
+    os.environ["MOHSEN_BASE_DIR"] = tempfile.mkdtemp(prefix="gold-audit-")
+    for m in list(sys.modules):
+        if m in ("gold_shop", "gold_ai"):
+            del sys.modules[m]
+    import gold_shop as g
+
+    # ── ریال: نیم از صفر دور می‌شود، مثل money() روی صفحه ──────────────────
+    check("سود ۵۳۰٬۵۱۲٫۵ همان ۵۳۰٬۵۱۳ صفحه است",
+          g.rm(530_512.5) == 530_513, g.rm(530_512.5))
+    check("منفیِ نیم هم مثل صفحه از صفر دور می‌شود",
+          g.rm(-530_512.5) == -530_513, g.rm(-530_512.5))
+    check("زیر نیم پایین می‌رود", g.rm(2.49) == 2 and g.rm(-2.49) == -2)
+    check("صفرِ منفی ساخته نمی‌شود", str(g.rm(-0.3)) == "0.0", g.rm(-0.3))
+    check("فاکتور نمونهٔ بازبینی: سود یک ریال با فرم فرق ندارد",
+          g.rm((7_050_000 + 7_050_000 * 0.075) * 0.07) == 530_513)
+
+    g.save_settings(0, {"gram18": 7_000_000})
+    bank = g.save_bank(0, {"name": "صندوق", "kind": "cash", "opening": 0})
+
+    def who(x):
+        return [c for c in g.customer_balances(0) if c["id"] == x][0]
+
+    # ── حواله فقط با هر دو طرفش ────────────────────────────────────────────
+    a = g.save_customer(0, {"name": "الف", "open_money": 5_000})
+    b = g.save_customer(0, {"name": "ب", "open_money": -2_000})
+    g.transfer(0, {"from_id": a, "to_id": b, "amount": 1_000})
+    half = [t for t in g.txns(0, 900) if t["kind"] == "transfer"][0]
+    check("یک طرف حواله از سرور هم ویرایش نمی‌شود",
+          _raises(g.update_txn, 0, half["id"],
+                  {"kind": "transfer", "customer_id": half["customer_id"],
+                   "total": 5_000}))
+    check("و دو طرفش جفت می‌مانند",
+          near(who(a)["money"], 4_000) and near(who(b)["money"], -1_000),
+          (who(a)["money"], who(b)["money"]))
+
+    # ── ذخیرهٔ ناقص مشتری، ماندهٔ اول دوره را پاک نمی‌کند ──────────────────
+    c = g.save_customer(0, {"name": "پ", "open_money": 8_000_000,
+                            "open_gold": 2})
+    g.save_customer(0, {"id": c, "name": "پ", "phone": "09120000000"})
+    check("فرمی که مانده را نفرستاده، ماندهٔ پولی را نگه می‌دارد",
+          near(who(c)["money"], 8_000_000), who(c)["money"])
+    check("و ماندهٔ وزنی را هم", near(who(c)["gold"], 2, 0.001), who(c)["gold"])
+    g.save_customer(0, {"id": c, "name": "پ", "open_money": 0, "open_gold": 0})
+    check("صفرِ فرستاده‌شده هنوز یعنی صفر",
+          near(who(c)["money"], 0) and near(who(c)["gold"], 0, 0.001))
+    other = g.save_customer(2, {"name": "مشتری دفتر دیگر"})
+    check("ویرایش مشتریِ دفتر دیگر رد می‌شود",
+          _raises(g.save_customer, 0, {"id": other, "name": "دزدی"}))
+
+    # ── جنسِ حذف‌شده و چکِ با مشتری نامعتبر ────────────────────────────────
+    check("ویرایش جنسی که نیست، پیام است نه خطای ۵۰۰",
+          _raises(g.save_item, 0, {"id": 999_999, "name": "گم", "cls": "gold",
+                                   "purity": 750, "weight": 1}))
+    check("چک با مشتریِ دفتر دیگر رد می‌شود",
+          _raises(g.save_cheque, 0, {"amount": 1_000, "customer_id": other}))
+    check("چک با مشتری خودِ دفتر ثبت می‌شود",
+          bool(g.save_cheque(0, {"amount": 1_000, "customer_id": a})))
+
+    # ── تسویه وزن: جهت از مانده، نه از علامتِ خانه ─────────────────────────
+    d = g.save_customer(0, {"name": "ت", "open_gold": -3})
+    g.settle(0, {"customer_id": d, "grams": 2, "rate": 7_000_000})
+    check("طلبکارِ ۳ گرمی با «۲» (بی‌منفی) ۱ گرم طلبکار می‌ماند",
+          near(who(d)["gold"], -1, 0.001), who(d)["gold"])
+    check("و آن ۲ گرم پولِ طلبِ او می‌شود",
+          near(who(d)["money"], -14_000_000), who(d)["money"])
+    e = g.save_customer(0, {"name": "ث", "open_gold": 1})
+    check("بیشتر از مانده تسویه نمی‌شود",
+          _raises(g.settle, 0, {"customer_id": e, "grams": 50,
+                                "rate": 7_000_000}))
+    check("و مانده دست نخورده می‌ماند", near(who(e)["gold"], 1, 0.001))
+    g.settle(0, {"customer_id": e, "rate": 7_000_000})
+    check("بی‌عدد یعنی همهٔ مانده", near(who(e)["gold"], 0, 0.001)
+          and near(who(e)["money"], 7_000_000), (who(e)["gold"], who(e)["money"]))
+    check("مانده صفر: چیزی برای تسویه نیست",
+          _raises(g.settle, 0, {"customer_id": e, "grams": 1,
+                                "rate": 7_000_000}))
+
+    # ── پاک کردن دفتر: نگین‌ها و عیار AI هم ────────────────────────────────
+    conn = g.db()
+    check("پاک کردن دفترِ بی‌AI خطا نمی‌دهد",
+          g.wipe_all(5).get("wiped") is True)
+    import gold_ai
+    gold_ai._ready()
+    for owner in (0, 2):
+        conn.execute("INSERT INTO gs_txn_gem(owner, txn_id, qty) "
+                     "VALUES(?, 1, 1)", (owner,))
+        conn.execute("INSERT INTO gs_ai_chat(owner, at, question) "
+                     "VALUES(?, '2026-09-24', 'سؤال')", (owner,))
+        conn.execute("INSERT INTO gs_ai_doc(owner, kind, day, created_at) "
+                     "VALUES(?, 'brief', '2026-09-24', '2026-09-24')", (owner,))
+    conn.commit()
+    g.wipe_all(0)
+
+    def count(table, owner):
+        return conn.execute("SELECT COUNT(*) FROM %s WHERE owner=?" % table,
+                            (owner,)).fetchone()[0]
+
+    check("پاک کردن دفتر نگین‌های فاکتورها را هم می‌برد",
+          count("gs_txn_gem", 0) == 0)
+    check("و گفتگو و «نبض دفتر» عیار AI را",
+          count("gs_ai_chat", 0) == 0 and count("gs_ai_doc", 0) == 0)
+    check("و به دفتر دیگری دست نمی‌زند",
+          count("gs_txn_gem", 2) == 1 and count("gs_ai_chat", 2) == 1
+          and count("gs_ai_doc", 2) == 1)
+
+
 if __name__ == "__main__":
     test_math()
     test_three_decimals()
@@ -2580,6 +2700,7 @@ if __name__ == "__main__":
     test_opening_doc()
     test_pro_pitch()
     test_no_demo_data()
+    test_audit_fixes()
     print("\n" + "═" * 62)
     print("  قبول: %d    رد: %d" % (len(PASS), len(FAIL)))
     if FAIL:

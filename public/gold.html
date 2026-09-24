@@ -22307,7 +22307,9 @@ function settleSheet(id){
       + 'با نرخ امروز پول می‌شود و از حساب وزنی کم.</div>'
     + '<input type="hidden" id="se_id" value="'+id+'">'
     + '<div class="f2">'
-      + fld('گرم','se_g','text',String(c.gold||0))
+      /* How MUCH, never which way: the server takes the direction from
+         the balance, so a minus here is nothing to preserve. */
+      + fld('گرم','se_g','text',String(Math.abs(c.gold||0)))
       + fld('نرخ گرم ۷۵۰','se_r','text',String(S.data.settings.gram18||0))
     + '</div>'
     + dateField('تاریخ', 'se_day', today())

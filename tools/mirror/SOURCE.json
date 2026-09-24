@@ -1,6 +1,6 @@
 {
   "repository": "mohsen-app (server: /opt/mohsen-app)",
-  "commit": "55f97773fa697fe5356ade12689905763dfc9424",
-  "subject": "عیار: نسخه‌بندی انتشارها و «تغییرات نسخه» یک‌باره برای مشتری‌ها",
-  "committed_at": "2026-09-24T10:02:47+00:00"
+  "commit": "9d729f5fb1abdef06a1d03d114fdcbc13ca20bed",
+  "subject": "scripts: pin the 2026-09-24 audit findings in test-gold-shop",
+  "committed_at": "2026-09-24T13:49:12+00:00"
 }
