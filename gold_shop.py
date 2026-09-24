@@ -6496,6 +6496,10 @@ def save_item(owner, body):
         if iid:
             was = conn.execute("SELECT * FROM gs_item WHERE id=? AND owner=?",
                                (iid, owner)).fetchone()
+            if was is None:
+                # Deleted from another tab, or somebody else's id: a sentence,
+                # not a 500 from reading a column off None.
+                raise GoldError("این جنس پیدا نشد؛ صفحه را تازه کن.")
             if cls == "gem":
                 # keep the running canonical stock, while accepting metadata
                 # and a new price/unit.
@@ -6714,7 +6718,12 @@ def save_cheque(owner, body):
     status = _s(body.get("status"), 12) or "pending"
     if status not in ("pending", "cashed", "returned"):
         status = "pending"
-    fields = (_i(body.get("customer_id")) or None,
+    cust = _i(body.get("customer_id")) or None
+    if cust and not conn.execute(
+            "SELECT 1 FROM gs_customer WHERE id=? AND owner=?",
+            (cust, owner)).fetchone():
+        raise GoldError("این مشتری پیدا نشد.")
+    fields = (cust,
               "out" if _s(body.get("dir")) == "out" else "in",
               amount, _day(body.get("due_day")), _s(body.get("bank_name"), 60),
               _s(body.get("serial"), 40), status, _s(body.get("note"), 300))
